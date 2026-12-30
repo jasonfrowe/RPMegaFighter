@@ -6,19 +6,6 @@
 #include "constants.h"
 #include <string.h>
 
-// Text configs
-#define NTEXT 1
-static char score_message[6] = "SCORE ";
-static char score_value[6] = "00000";
-#define MESSAGE_WIDTH 36
-#define MESSAGE_HEIGHT 2
-#define MESSAGE_LENGTH (MESSAGE_WIDTH * MESSAGE_HEIGHT)
-static char message[MESSAGE_LENGTH]; 
-static char level_message[6] = "LEVEL";
-
-// Extended Memory space for bitmap graphics (320x180 @ 8-bits)
-const uint16_t vlen = 57600; 
-
 // ============================================================================
 // SINE/COSINE LOOKUP TABLES (24 steps for rotation)
 // ============================================================================

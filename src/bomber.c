@@ -72,7 +72,6 @@ void spawn_bomber(int level) {
     xram0_struct_set(BOMBER_CONFIG, mode4_sprite_t, log_size, 3); // 3 = 8x8
     xram0_struct_set(BOMBER_CONFIG, mode4_sprite_t, has_opacity_metadata, false);
     
-    printf("WARNING: Bomber Spawned at %d, %d\n", (int)bomber.x, (int)bomber.y);
 }
 
 void update_bomber(void) {

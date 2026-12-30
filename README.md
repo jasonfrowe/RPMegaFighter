@@ -8,18 +8,9 @@ preset: llvm-mos/Release
 publish: rpmegafighter.zip
 frames: 300
 -->
-[![Title Screen](images/title_screen.png)](https://jasonfrowe.github.io/RPMegaFighter/rpmegafighter/)
+[![Gameplay](images/gameplay.gif)](https://jasonfrowe.github.io/RPMegaFighter/rpmegafighter/)
 
 ▶ **[Play it in your browser](https://jasonfrowe.github.io/RPMegaFighter/rpmegafighter/)**
-
-## Installation & Asset Upload
-To enjoy the full graphical title screen, you must upload the asset files ([`title_screen.bin`](https://github.com/jasonfrowe/RPMegaFighter/releases/download/v0.7/title_screen.bin) and [`title_screen_pal.bin`](https://github.com/jasonfrowe/RPMegaFighter/releases/download/v0.7/title_screen_pal.bin)) to the Picocomputer's storage alongside the game executable.
-
-If using the python tool to upload directly to hardware:
-```bash
-tools/rp6502.py upload title_screen.bin
-tools/rp6502.py upload title_screen_pal.bin
-```
 
 ## Overview
 Dive into an epic space battle where you are the
@@ -32,20 +23,21 @@ high-intensity space shooter.
 Each level brings new challenges and new power-
 ups.
 
-Press **START** to begin the game.
+Choose **START** to begin the game.
 
 ## Controls
 
-**D-Pad Control R** (rotational style):
-- **Up**: Move ship forward.
-- **Left/Right**: Rotate direction of the ship.
-- **Down**: Activate reverse engines to move
-backward or slow down.
+| Action | Gamepad | Keyboard |
+|---|---|---|
+| **Turn** | Stick or D-pad, left and right | Left, Right |
+| **Thrust** | Stick or D-pad, up | Up |
+| **Reverse engines** | Stick or D-pad, down | Down |
+| **Main gun** | A | Space |
+| **Spread gun** (slow, limited range) | X | C |
+| **Pause** | Start | Enter or Esc |
 
-**Weapons and Abilities**
-- **A Button:** Main gun (primary weapon).
-- **X Button:** Spread gun (slow fire rate, limited range).
-- **START Button:** Pause the game.
+The menus work with either: up and down, then the main gun or Start. **Pause** has *Resume*, *End game* and *Quit*;
+the title has *Quit* too. A minute on the title without a button shows a demo.
 
 ### Controller Configuration
 If the default controls do not suit your gamepad, you can remap them using the included helper program.
@@ -80,13 +72,10 @@ The battlefield is cluttered with dangerous space debris. You must blast them ap
 
 ## Heads Up Display
 
-The game field HUD gives valuable information
-about game play and status. Player and Enemy
-points are shown as both a numerical value and a
-growing blue bar. When the score of one side
-gets close to 100 the progress bar will turn red to
-indicate that one side is about to win.
-The game score and game level are also shown.
+The line at the top has your points on the left, in blue, and the enemy's on
+the right, in yellow: a number each, and a bar that grows towards the middle.
+When one side gets close to 100 its bar turns red, as that side is about to win.
+Between them are the game score and the level.
 Try to get the best score possible to impress your
 friends.
 

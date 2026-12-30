@@ -1,12 +1,11 @@
 #ifndef HUD_H
 #define HUD_H
 
-#include <stdint.h>
-
 /**
- * Draw the HUD (heads-up display) showing player score, enemy score, 
- * game score, and level information
+ * hud.h - The line at the top: both sides' points, with a bar each, and between them the score and the level
  */
-void draw_hud(void);
+
+void show_hud(void); // draws all of it
+void draw_hud(void); // draws what's changed
 
 #endif // HUD_H

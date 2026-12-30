@@ -7,8 +7,8 @@
 // MODULE STATE
 // ============================================================================
 
-// Channel allocation (2 channels per effect type for round-robin)
-static uint8_t next_channel[SFX_TYPE_COUNT] = {0, 2};
+// Which of its 2 channels an effect type takes next: 0 or 1
+static uint8_t next_channel[SFX_TYPE_COUNT] = {0, 0};
 
 // ============================================================================
 // INTERNAL FUNCTIONS

@@ -1,103 +1,160 @@
 #include "text.h"
+#include "constants.h"
 #include <rp6502.h>
-#include <stdint.h>
+#include "xram.h"
+#include <stdbool.h>
+#include <string.h>
 
-#include "graphics.h"
+#define RGB(r, g, b) ((b) << 11 | (g) << 6 | 0x20 | (r))
 
-/**
- * Draw a simple character at position (x, y)
- */
-void draw_char(int16_t x, int16_t y, char c, uint8_t color)
+static const uint16_t text_palette[16] = {
+    0,              // COL_NONE
+    RGB(2, 3, 9),   // COL_PANEL
+    RGB(5, 9, 20),  // COL_HEADING
+    RGB(23, 5, 3),  // COL_CHOSEN
+    RGB(9, 12, 20), // COL_DIM
+    RGB(18, 21, 26),
+    RGB(31, 31, 31),
+    RGB(31, 9, 7),
+    RGB(10, 28, 11),
+    RGB(31, 26, 6),
+    RGB(9, 27, 31),
+};
+
+Window bar_window = {BAR_CONFIG, BAR_TEXT, 0};
+Window panel_window = {PANEL_CONFIG, PANEL_TEXT, 0};
+static Window *window = &panel_window;
+
+void init_text(void)
 {
-    // Simple 3x5 font for uppercase letters and digits
-    // Each byte represents a row: bit 2 = left, bit 1 = middle, bit 0 = right
-    static const uint8_t font[][5] = {
-        // Digits 0-9
-        {0b111, 0b101, 0b101, 0b101, 0b111}, // 0
-        {0b010, 0b110, 0b010, 0b010, 0b111}, // 1
-        {0b111, 0b001, 0b111, 0b100, 0b111}, // 2
-        {0b111, 0b001, 0b111, 0b001, 0b111}, // 3
-        {0b101, 0b101, 0b111, 0b001, 0b001}, // 4
-        {0b111, 0b100, 0b111, 0b001, 0b111}, // 5
-        {0b111, 0b100, 0b111, 0b101, 0b111}, // 6
-        {0b111, 0b001, 0b010, 0b010, 0b010}, // 7
-        {0b111, 0b101, 0b111, 0b101, 0b111}, // 8
-        {0b111, 0b101, 0b111, 0b001, 0b111}, // 9
-        // Letters (A=10, B=11, etc.)
-        {0b111, 0b101, 0b111, 0b101, 0b101}, // A
-        {0b110, 0b101, 0b110, 0b101, 0b110}, // B
-        {0b111, 0b100, 0b100, 0b100, 0b111}, // C
-        {0b110, 0b101, 0b101, 0b101, 0b110}, // D
-        {0b111, 0b100, 0b110, 0b100, 0b111}, // E
-        {0b111, 0b100, 0b110, 0b100, 0b100}, // F
-        {0b111, 0b100, 0b101, 0b101, 0b111}, // G
-        {0b101, 0b101, 0b111, 0b101, 0b101}, // H
-        {0b111, 0b010, 0b010, 0b010, 0b111}, // I
-        {0b001, 0b001, 0b001, 0b101, 0b111}, // J
-        {0b101, 0b110, 0b100, 0b110, 0b101}, // K
-        {0b100, 0b100, 0b100, 0b100, 0b111}, // L
-        {0b101, 0b111, 0b111, 0b101, 0b101}, // M
-        {0b101, 0b111, 0b111, 0b111, 0b101}, // N
-        {0b111, 0b101, 0b101, 0b101, 0b111}, // O
-        {0b111, 0b101, 0b111, 0b100, 0b100}, // P
-        {0b111, 0b101, 0b101, 0b111, 0b011}, // Q
-        {0b111, 0b101, 0b110, 0b110, 0b101}, // R
-        {0b111, 0b100, 0b111, 0b001, 0b111}, // S
-        {0b111, 0b010, 0b010, 0b010, 0b010}, // T
-        {0b101, 0b101, 0b101, 0b101, 0b111}, // U
-        {0b101, 0b101, 0b101, 0b101, 0b010}, // V
-        {0b101, 0b101, 0b111, 0b111, 0b101}, // W
-        {0b101, 0b101, 0b010, 0b101, 0b101}, // X
-        {0b101, 0b101, 0b010, 0b010, 0b010}, // Y
-        {0b111, 0b001, 0b010, 0b100, 0b111}, // Z
-    };
-    
-    int idx = -1;
-    if (c >= '0' && c <= '9') {
-        idx = c - '0';
-    } else if (c >= 'A' && c <= 'Z') {
-        idx = 10 + (c - 'A');
-    } else if (c >= 'a' && c <= 'z') {
-        idx = 10 + (c - 'a');
+    RIA.addr0 = TEXT_PALETTE;
+    RIA.step0 = 1;
+    for (uint8_t i = 0; i < 16; i++) {
+        RIA.rw0 = text_palette[i] & 0xFF;
+        RIA.rw0 = text_palette[i] >> 8;
     }
-    
-    if (idx >= 0 && idx < 36) {
-        for (int row = 0; row < 5; row++) {
-            uint8_t pattern = font[idx][row];
-            for (int col = 0; col < 3; col++) {
-                if (pattern & (1 << (2 - col))) {
-                    set(x + col, y + row, color);
-                }
-            }
+    close_window(&bar_window);
+    close_window(&panel_window);
+}
+
+void split_screen(Window *upper, uint8_t line)
+{
+    Window *lower = upper == &bar_window ? &panel_window : &bar_window;
+    xregn(1, 0, 1, 6, 1, 2, upper->config, 2, 0, line);
+    xregn(1, 0, 1, 6, 1, 2, lower->config, 2, line, SCREEN_HEIGHT);
+}
+
+void use_window(Window *w)
+{
+    window = w;
+}
+
+void open_window(Window *w, int16_t x, int16_t y, uint8_t cols, uint8_t rows)
+{
+    // Out of sight until it's cleared
+    close_window(w);
+    use_window(w);
+    w->cols = cols;
+    text_fill(0, 0, cols, rows, COL_NONE);
+
+    xram0_struct_set(w->config, mode1_config_t, x_wrap, false);
+    xram0_struct_set(w->config, mode1_config_t, y_wrap, false);
+    xram0_struct_set(w->config, mode1_config_t, x_pos_px, x);
+    xram0_struct_set(w->config, mode1_config_t, width_chars, cols);
+    xram0_struct_set(w->config, mode1_config_t, height_chars, rows);
+    xram0_struct_set(w->config, mode1_config_t, xram_data_ptr, w->data);
+    xram0_struct_set(w->config, mode1_config_t, xram_palette_ptr, TEXT_PALETTE);
+    xram0_struct_set(w->config, mode1_config_t, xram_font_ptr, 0xFFFF);
+    xram0_struct_set(w->config, mode1_config_t, y_pos_px, y);
+}
+
+void close_window(Window *w)
+{
+    xram0_struct_set(w->config, mode1_config_t, y_pos_px, SCREEN_HEIGHT);
+}
+
+static void text_at(uint8_t x, uint8_t y)
+{
+    RIA.addr0 = window->data + (y * window->cols + x) * 2;
+    RIA.step0 = 1;
+}
+
+void text_fill(uint8_t x, uint8_t y, uint8_t w, uint8_t h, uint8_t back)
+{
+    back <<= 4;
+    for (; h; h--, y++) {
+        text_at(x, y);
+        for (uint8_t i = w; i; i--) {
+            RIA.rw0 = ' ';
+            RIA.rw0 = back;
         }
     }
 }
 
-/**
- * Draw a string at position (x, y)
- */
-void draw_text(int16_t x, int16_t y, const char* text, uint8_t color)
+void draw_char(uint8_t x, uint8_t y, uint8_t c, uint8_t color, uint8_t back)
 {
-    int16_t offset = 0;
-    while (*text) {
-        if (*text == ' ') {
-            offset += 4;
-        } else {
-            draw_char(x + offset, y, *text, color);
-            offset += 4;
-        }
-        text++;
+    text_at(x, y);
+    RIA.rw0 = c;
+    RIA.rw0 = back << 4 | color;
+}
+
+void draw_text(uint8_t x, uint8_t y, const char *str, uint8_t color, uint8_t back)
+{
+    text_at(x, y);
+    color |= back << 4;
+    while (*str) {
+        RIA.rw0 = *str++;
+        RIA.rw0 = color;
     }
 }
 
-/**
- * Clear a rectangular area
- */
-void clear_rect(int16_t x, int16_t y, int16_t width, int16_t height)
+void draw_number(uint8_t x, uint8_t y, int16_t value, uint8_t digits, uint8_t color, uint8_t back)
 {
-    for (int16_t dy = 0; dy < height; dy++) {
-        for (int16_t dx = 0; dx < width; dx++) {
-            set(x + dx, y + dy, 0x00);
-        }
+    char str[6];
+    str[digits] = 0;
+    if (value < 0) value = 0;
+    while (digits) {
+        str[--digits] = '0' + value % 10;
+        value /= 10;
     }
+    draw_text(x, y, str, color, back);
+}
+
+static uint8_t centered(const char *str, uint8_t cols)
+{
+    return (cols - (uint8_t)strlen(str)) / 2;
+}
+
+void open_panel(uint8_t cols, uint8_t rows, const char *heading, uint8_t color)
+{
+    open_window(&panel_window, (SCREEN_WIDTH - cols * 8) / 2, (SCREEN_HEIGHT + 8 - rows * 8) / 2, cols, rows);
+    text_fill(0, 0, cols, 1, COL_HEADING);
+    text_fill(0, 1, cols, rows - 1, COL_PANEL);
+    draw_text(centered(heading, cols), 0, heading, color, COL_HEADING);
+}
+
+void show_message(int16_t y, const char *str, uint8_t color)
+{
+    uint8_t cols = strlen(str) + 4;
+    open_window(&panel_window, (SCREEN_WIDTH - cols * 8) / 2, y, cols, 3);
+    text_fill(0, 0, cols, 3, COL_PANEL);
+    draw_text(2, 1, str, color, COL_PANEL);
+}
+
+void cycle_rainbow(void)
+{
+    static uint16_t timer;
+    if (++timer % 4) return;
+
+    // The picture's palette is a rainbow from 32 on
+    RIA.addr0 = PICTURE_PALETTE + (32 + timer / 4 % 224) * 2;
+    RIA.step0 = 1;
+    uint8_t low = RIA.rw0;
+    uint8_t high = RIA.rw0;
+    RIA.addr0 = TEXT_PALETTE + COL_RAINBOW * 2;
+    RIA.rw0 = low;
+    RIA.rw0 = high;
+    RIA.addr0 = PICTURE_PALETTE + PICTURE_WORDS * 2;
+    RIA.rw0 = low;
+    RIA.rw0 = high;
 }

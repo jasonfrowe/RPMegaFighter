@@ -1,0 +1,17 @@
+MEGA SUPER FIGHTER CHALLENGE
+
+First to 100 points wins the level. Every
+level is faster than the one before.
+
+               GAMEPAD         KEYBOARD
+Steer, thrust  Stick or D-pad  Arrows
+Main gun       A               Space
+Spread gun     X               C
+Pause          Start           Enter or Esc
+Menus          Up/Down, A      Up/Down, Space
+
+Quit is on the title and in the pause.
+
+A fighter is worth 1 point, asteroids 2, 7
+and 15. You lose 10 or 20 by hitting a small
+or a medium one. A large one ends the game.

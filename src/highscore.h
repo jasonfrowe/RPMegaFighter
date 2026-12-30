@@ -6,22 +6,23 @@
 #define HIGHSCORE_H
 
 #include <stdint.h>
-#include <stdbool.h>
 #include "constants.h"
 
-// High score structure
+// As it is in the file
 typedef struct {
     char name[HIGH_SCORE_NAME_LEN + 1];  // 3 chars + null terminator
     int16_t score;
 } HighScore;
 
-// High score functions
-void init_high_scores(void);
-bool load_high_scores(void);
-void save_high_scores(void);
+extern HighScore high_scores[MAX_HIGH_SCORES];
+
+// From the file, or the ones to start with if there's none
+void load_high_scores(void);
+
+// The place in the list (0-9), or -1 if it isn't good enough
 int8_t check_high_score(int16_t score);
-void insert_high_score(int8_t position, const char* name, int16_t score);
-void draw_high_scores(void);
-void get_player_initials(char* name);
+
+// Puts it in the list, and the list in the file
+void insert_high_score(int8_t position, const char *name, int16_t score);
 
 #endif // HIGHSCORE_H

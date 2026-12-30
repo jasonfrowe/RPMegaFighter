@@ -26,6 +26,7 @@ if(ENABLE_INPUT_TEST)
 else()
     message(STATUS "ENABLE_INPUT_TEST=OFF")
 endif()
+rp6502_asset(rpmegafighter help src/help.txt)
 rp6502_asset(rpmegafighter title_screen.bin images/title_screen.bin)
 rp6502_asset(rpmegafighter title_screen_pal.bin images/title_screen_pal.bin)
 rp6502_asset(rpmegafighter 0x1E100 images/spaceship2.bin)
@@ -61,12 +62,9 @@ target_sources(rpmegafighter PRIVATE
     src/sound.c
     src/music.c
     src/bkgstars.c
-    src/pause.c
-    src/title_screen.c
-    src/splash_screen.c
+    src/menus.c
     src/text.c
     src/input.c
-    src/screens.c
     src/random.c
     src/powerup.c
     src/bomber.c

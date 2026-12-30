@@ -1,183 +1,74 @@
 #include "hud.h"
 #include "constants.h"
-#include <rp6502.h>
-#include <stdint.h>
+#include "text.h"
 #include <stdbool.h>
+#include <stdint.h>
 
-// Access to text RAM pointer defined in main module
-extern unsigned text_message_addr;
-
-// External dependencies from main game
-extern int16_t player_score;
-extern int16_t enemy_score;
 extern int16_t game_score;
 extern int16_t game_level;
 
-// Graphics functions from main file
-extern void draw_text(int16_t x, int16_t y, const char* text, uint8_t color);
-extern void clear_rect(int16_t x, int16_t y, int16_t width, int16_t height);
+#define BAR_CELLS 9
+#define NEARLY_WON 80 // from here on a bar is red
 
-// Forward declare internal helper function
-static inline void set(int16_t x, int16_t y, uint8_t color);
+// Where it all is
+#define PLAYER_X 1
+#define PLAYER_BAR_X 5
+#define SCORE_X 15
+#define LEVEL_X 22
+#define ENEMY_BAR_X 26
+#define ENEMY_X 36
 
-/**
- * Set a pixel at (x, y) to the given color
- */
-static inline void set(int16_t x, int16_t y, uint8_t color)
+static struct {
+    int16_t player, enemy, score, level;
+} shown;
+
+// Half a character is a step. The enemy's grows from the right.
+static void draw_bar(uint8_t x, int16_t points, uint8_t color, bool from_right)
 {
-    if (x >= 0 && x < 320 && y >= 0 && y < 180) {
-        RIA.addr0 = x + (SCREEN_WIDTH * y);
-        RIA.step0 = 1;
-        RIA.rw0 = color;
+    if (points > SCORE_TO_WIN) points = SCORE_TO_WIN;
+    uint8_t halves = points * (BAR_CELLS * 2) / SCORE_TO_WIN;
+    if (points >= NEARLY_WON) color = COL_RED;
+    for (uint8_t i = 0; i < BAR_CELLS; i++) {
+        uint8_t c = ' ';
+        if (halves >= 2) {
+            c = GLYPH_FULL;
+            halves -= 2;
+        } else if (halves) {
+            c = from_right ? GLYPH_RIGHT_HALF : GLYPH_LEFT_HALF;
+            halves = 0;
+        }
+        draw_char(from_right ? x + BAR_CELLS - 1 - i : x + i, 0, c, color, COL_HEADING);
     }
 }
 
-// Old pixel-based bar drawing functions removed — HUD now uses text-plane block bars.
+void show_hud(void)
+{
+    open_window(&bar_window, 0, 0, 40, 1);
+    text_fill(0, 0, 40, 1, COL_PANEL);
+    draw_char(LEVEL_X, 0, 'L', COL_GREY, COL_PANEL);
+    shown.player = shown.enemy = shown.score = shown.level = -1;
+    draw_hud();
+}
 
-/**
- * Draw the HUD (score, health, etc.)
- */
 void draw_hud(void)
 {
-    static int16_t prev_player_score = -1;
-    static int16_t prev_enemy_score = -1;
-    static int16_t prev_game_score = -1;
-    static int16_t prev_game_level = -1;
-    
-    const uint8_t hud_y = 2;
-    const uint8_t text_color = 0xFF;
-    const uint8_t player_bar_color = 0x1F;  // Blue
-    const uint8_t enemy_bar_color = 0x03;   // Pure red (RGB: R=3 bits, G=3 bits, B=2 bits)
-    const uint8_t bar_bg_color = 0x08;      // Dark gray
-    
-    // Check if anything changed - early exit for maximum performance
-    bool player_changed = (prev_player_score != player_score);
-    bool enemy_changed = (prev_enemy_score != enemy_score);
-    bool game_changed = (prev_game_score != game_score);
-    bool level_changed = (prev_game_level != game_level);
-    
-    if (!player_changed && !enemy_changed && !game_changed && !level_changed) {
-        return;  // Nothing changed, skip entire update
+    use_window(&bar_window);
+    if (shown.player != player_score) {
+        shown.player = player_score;
+        draw_number(PLAYER_X, 0, player_score, 3, COL_CYAN, COL_PANEL);
+        draw_bar(PLAYER_BAR_X, player_score, COL_CYAN, false);
     }
-    
-    // Message layout constants
-    const int MESSAGE_LENGTH_LOCAL = 36;
-    const int seq_len = 3 + 1 + 8 + 1 + 5 + 1 + 8 + 1 + 3; // 31
-    const int left_pad = (MESSAGE_LENGTH_LOCAL - seq_len) / 2; // 2
-    const int player_index = left_pad;
-    const int block_chars = 8;
-    
-    // Only update player score and bar if changed
-    if (player_changed) {
-        prev_player_score = player_score;
-        
-        // Update player score (3 digits) directly in text RAM
-        char score_buf[4];
-        score_buf[0] = '0' + (player_score / 100) % 10;
-        score_buf[1] = '0' + (player_score / 10) % 10;
-        score_buf[2] = '0' + player_score % 10;
-
-        unsigned addr = text_message_addr + player_index * 3;
-        RIA.addr0 = addr;
-        RIA.step0 = 1;
-        for (uint8_t k = 0; k < 3; ++k) {
-            RIA.rw0 = score_buf[k];
-            RIA.rw0 = 0xE0;
-            RIA.rw0 = 0x00;
-        }
-        
-        // Draw BAR1 (8 chars)
-        const int block1_start = player_index + 3 + 1;
-        int filled1 = (player_score * block_chars) / SCORE_TO_WIN;
-        if (filled1 < 0) filled1 = 0;
-        if (filled1 > block_chars) filled1 = block_chars;
-
-        unsigned b1_addr = text_message_addr + block1_start * 3;
-        RIA.addr0 = b1_addr;
-        RIA.step0 = 1;
-        for (int i = 0; i < block_chars; ++i) {
-            RIA.rw0 = 0xDB;
-            if (i < filled1) RIA.rw0 = BLOCK1_ATTR; else RIA.rw0 = BLOCK_EMPTY_ATTR;
-            RIA.rw0 = 0x10;
-        }
+    if (shown.enemy != enemy_score) {
+        shown.enemy = enemy_score;
+        draw_number(ENEMY_X, 0, enemy_score, 3, COL_YELLOW, COL_PANEL);
+        draw_bar(ENEMY_BAR_X, enemy_score, COL_YELLOW, true);
     }
-    
-    // Only update game score if changed
-    if (game_changed) {
-        prev_game_score = game_score;
-        
-        char game_score_buf[6];
-        game_score_buf[0] = '0' + (game_score / 10000) % 10;
-        game_score_buf[1] = '0' + (game_score / 1000) % 10;
-        game_score_buf[2] = '0' + (game_score / 100) % 10;
-        game_score_buf[3] = '0' + (game_score / 10) % 10;
-        game_score_buf[4] = '0' + game_score % 10;
-
-        const int game_index = player_index + 3 + 1 + 8 + 1;
-        unsigned game_addr = text_message_addr + game_index * 3;
-        RIA.addr0 = game_addr;
-        RIA.step0 = 1;
-        for (uint8_t k = 0; k < 5; ++k) {
-            RIA.rw0 = game_score_buf[k];
-            RIA.rw0 = 0xE0;
-            RIA.rw0 = 0x00;
-        }
+    if (shown.score != game_score) {
+        shown.score = game_score;
+        draw_number(SCORE_X, 0, game_score, 5, COL_WHITE, COL_PANEL);
     }
-    
-    // Only update enemy score and bar if changed
-    if (enemy_changed) {
-        prev_enemy_score = enemy_score;
-        
-        // Draw BAR2 (8 chars, filled right-to-left)
-        const int block2_start = player_index + 3 + 1 + 8 + 1 + 5 + 1;
-        int filled2 = (enemy_score * block_chars) / SCORE_TO_WIN;
-        if (filled2 < 0) filled2 = 0;
-        if (filled2 > block_chars) filled2 = block_chars;
-
-        unsigned b2_addr = text_message_addr + block2_start * 3;
-        RIA.addr0 = b2_addr;
-        RIA.step0 = 1;
-        for (int i = 0; i < block_chars; ++i) {
-            RIA.rw0 = 0xDB;
-            if (i >= (block_chars - filled2)) RIA.rw0 = BLOCK2_ATTR; else RIA.rw0 = BLOCK_EMPTY_ATTR;
-            RIA.rw0 = 0x10;
-        }
-        
-        // Update enemy score (3 digits)
-        char score_buf[4];
-        score_buf[0] = '0' + (enemy_score / 100) % 10;
-        score_buf[1] = '0' + (enemy_score / 10) % 10;
-        score_buf[2] = '0' + enemy_score % 10;
-
-        const int game_index = player_index + 3 + 1 + 8 + 1;
-        const int enemy_index = game_index + 5 + 1 + 8 + 1;
-        unsigned enemy_addr = text_message_addr + enemy_index * 3;
-        RIA.addr0 = enemy_addr;
-        RIA.step0 = 1;
-        for (uint8_t k = 0; k < 3; ++k) {
-            RIA.rw0 = score_buf[k];
-            RIA.rw0 = 0xE0;
-            RIA.rw0 = 0x00;
-        }
-    }
-
-    // Only update level if changed
-    if (level_changed) {
-        prev_game_level = game_level;
-        
-        const int game_index = player_index + 3 + 1 + 8 + 1;
-        const int enemy_index = game_index + 5 + 1 + 8 + 1;
-        const int level_index = enemy_index + 13 + 12;
-        unsigned level_addr = text_message_addr + level_index * 3;
-        RIA.addr0 = level_addr;
-        RIA.step0 = 1;
-        char level_buf[2];
-        level_buf[0] = '0' + (game_level / 10) % 10;
-        level_buf[1] = '0' + game_level % 10;
-        for (uint8_t k = 0; k < 2; ++k) {
-            RIA.rw0 = level_buf[k];
-            RIA.rw0 = 0xE0;
-            RIA.rw0 = 0x00;
-        }
+    if (shown.level != game_level) {
+        shown.level = game_level;
+        draw_number(LEVEL_X + 1, 0, game_level, 2, COL_GREY, COL_PANEL);
     }
 }

@@ -67,15 +67,22 @@ extern unsigned ASTEROID_L_CONFIG;
 extern unsigned ASTEROID_M_CONFIG;
 extern unsigned ASTEROID_S_CONFIG;
 
-// 0xEC46 - 0xEC56 16      Config  Text Config     Plane 2 Overlay
-// 0xEC56 - 0xED2E 216     Data    Text Buffer     72 chars x 3 bytes
-// 0xED2E - 0xED40 18      Gap     Safety Padding
-extern unsigned TEXT_CONFIG;            //On screen text configs
-extern unsigned text_message_addr;
+// 0xECAA - 0xED2A 128     Config  Explosions      16 Sprites (Standard)
 
-// 0xEDCE - 0xF000 562     Gap     FreeSpace
+// 0xED40 - 0xED60 32      Config  Text            2 windows (text.c)
+// 0xED60 - 0xED80 32      Palette Text
+// 0xED80 - 0xEDD0 80      Data    Text            The bar: 40 chars x 2 bytes
+#define BAR_CONFIG      0xED40
+#define PANEL_CONFIG    0xED50
+#define TEXT_PALETTE    0xED60
+#define BAR_TEXT        0xED80
 
-// 0xF000 - 0xF200 512     Palette 
+// 0xEDD0 - 0xEE40 112     Gap     FreeSpace
+
+// 0xF000 - 0xF200 512     Palette of the bitmap
+#define PICTURE_PALETTE 0xF000
+#define PICTURE_WORDS   11      // the colour of the title's lower words
+#define PICTURE_SIZE    57600u 
 
 // 0xF200 - 0xF300 256     Pixels  Explosion       4x32 Anim Strip
 // 0xF300 - 0xF380 128     Pixels  Powerup         8x8 (16bpp)
@@ -92,7 +99,8 @@ extern unsigned text_message_addr;
 #define ASTEROID_M_DATA   0xFA00  // Asteroid M Sprite Data (16x16)
 #define ASTEROID_S_DATA   0xFC00  // Asteroid S Sprite Data (8x8)
 
-// 0xFE80 - 0xFFC0 320     Gap     Space  Room for ~2 more 16x16 sprites
+// 0xFD00 - 0xFFC0 704     Data    Text            The panel: 352 chars x 2 bytes
+#define PANEL_TEXT      0xFD00
 // 0xFFC0 - 0xFFFF 64      Config  Sound (PSG) Safety Anchor
 #define PSG_XRAM_ADDR   0xFFC0    // PSG memory location (must match sound.c)
 
@@ -180,10 +188,6 @@ extern int16_t enemy_score;
 #define GAMEPAD_DATA_SIZE 10  // 10 bytes per gamepad
 #define KEYBOARD_BYTES  32    // 32 bytes for 256 key states
 
-// Button definitions
-#define KEY_ESC 0x29       // ESC key
-#define KEY_ENTER 0x28     // ENTER key
-
 // Hardware button bit masks - DPAD
 #define GP_DPAD_UP        0x01
 #define GP_DPAD_DOWN      0x02
@@ -222,16 +226,11 @@ extern int16_t enemy_score;
 #define GP_BTN_L3         0x20  // bit 5: L3
 #define GP_BTN_R3         0x40  // bit 6: R3
 
-// Text block palette/attribute constants
-// ANSI palette indices: 6 = cyan, 3 = yellow, 8 = gray
-#define BLOCK1_ATTR 0x06 // cyan
-#define BLOCK2_ATTR 0x03 // yellow
-#define BLOCK_EMPTY_ATTR 0x08 // grey
-
-// Level text buffer length (chars)
-#define LEVEL_MESSAGE_LENGTH 10
+// The title: above this line are the high scores, and below it the menu
+#define TITLE_SPLIT 98
 
 // Demo configuration
+#define DEMO_IDLE_FRAMES (60 * 60) // Frames on the title before the demo starts
 #define DEMO_DURATION_FRAMES (60 * 40) // Frames for demo mode (40 seconds)
 
 #endif // CONSTANTS_H

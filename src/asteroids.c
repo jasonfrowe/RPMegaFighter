@@ -1,4 +1,5 @@
 #include "asteroids.h"
+#include "menus.h"
 #include "constants.h"      // Needs ASTEROID_M_DATA, game_frame
 #include "player.h"         // Needs scroll_dx, scroll_dy
 #include "random.h"
@@ -200,7 +201,6 @@ void spawn_asteroid_wave(int level) {
                 activate_asteroid(&ast_l[i], AST_LARGE, level);
                 active_ast_l_count++;
                 
-                printf("Spawned Large Asteroid %d (Lvl %d)\n", i, level);
                 spawn_timer = 120; // 2 second cooldown
                 break; 
             }
@@ -358,7 +358,6 @@ static void spawn_child(AsteroidType type, int16_t x, int16_t y, int16_t vx, int
             pool[i].rx = 0; 
             pool[i].ry = 0;
             
-            printf("spawn_child: type=%d, x=%d, y=%d, vx=%d, vy=%d\n", type, x, y, vx, vy);
             
             // Calculate velocity - aim at player if requested
             if (aim_at_player) {
@@ -419,7 +418,6 @@ static void spawn_child(AsteroidType type, int16_t x, int16_t y, int16_t vx, int
     }
     
     // No free slot available - pool is full
-    printf("WARNING: Failed to spawn asteroid type %d - pool full!\n", type);
 }
 
 // ---------------------------------------------------------
@@ -675,28 +673,13 @@ bool check_asteroid_hit_fighter(int16_t fx, int16_t fy) {
             // return; // No need to check others
 
             // --- NEW DEATH LOGIC ---
-            printf("CRASH! Triggering Death Sequence...\n");
             
             // 1. Start the first big explosion exactly at player position
             start_explosion(px, py);
             
-            // 2. Begin the 3-second drama
+            // 2. Begin the 3-second drama. It crashes again in every frame of it.
+            if (!player_is_dying) show_crash();
             trigger_player_death();
-
-            // Use Index 32 (Red in Rainbow Palette) or 0x03 (Standard Red)
-            uint8_t text_color = 32; 
-            
-            // Position text to upper-right of player (offset by ~20px right, ~20px up)
-            int16_t text_x = px + 20;
-            int16_t text_y = py - 20;
-            
-            // Clamp to screen bounds
-            if (text_x > 200) text_x = 200;  // Keep text on screen
-            if (text_y < 10) text_y = 10;
-            
-            draw_text(text_x, text_y, "YOU CRASHED...", text_color);
-            draw_text(text_x + 15, text_y + 12, "GAME OVER", text_color);
-            
             return;
         }
     }
