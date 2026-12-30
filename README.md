@@ -3,7 +3,14 @@ for the [Picocomputer 6502](https://picocomputer.github.io/)
 
 Download the latest pacakge: [2025.12.11/v0.91](https://github.com/jasonfrowe/RPMegaFighter/releases/download/v0.91/rpmegafighter_v091.zip)  
 
-![Title Screen](images/title_screen.png)
+<!-- rp6502
+preset: llvm-mos/Release
+publish: rpmegafighter.zip
+frames: 300
+-->
+[![Title Screen](images/title_screen.png)](https://jasonfrowe.github.io/RPMegaFighter/rpmegafighter/)
+
+▶ **[Play it in your browser](https://jasonfrowe.github.io/RPMegaFighter/rpmegafighter/)**
 
 ## Installation & Asset Upload
 To enjoy the full graphical title screen, you must upload the asset files ([`title_screen.bin`](https://github.com/jasonfrowe/RPMegaFighter/releases/download/v0.7/title_screen.bin) and [`title_screen_pal.bin`](https://github.com/jasonfrowe/RPMegaFighter/releases/download/v0.7/title_screen_pal.bin)) to the Picocomputer's storage alongside the game executable.
