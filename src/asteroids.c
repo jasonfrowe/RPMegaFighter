@@ -6,6 +6,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <rp6502.h>
+#include "xram.h"
 #include <stdlib.h>
 #include "explosions.h"    // Needs start_explosion()   
 #include "text.h"           // For score display update
@@ -72,26 +73,26 @@ void init_asteroids(void) {
     active_ast_s_count = 0;
     
     // 1. Reset Large (Affine)
-    size_t size_l = sizeof(vga_mode4_asprite_t);
+    size_t size_l = sizeof(mode4_asprite_t);
     for (int i=0; i<MAX_AST_L; i++) {
         ast_l[i].active = false;
         unsigned ptr = ASTEROID_L_CONFIG + (i * size_l);
-        xram0_struct_set(ptr, vga_mode4_asprite_t, y_pos_px, -100); // Hide
+        xram0_struct_set(ptr, mode4_asprite_t, y_pos_px, -100); // Hide
     }
     
     // 2. Reset Medium (Standard)
-    size_t size_std = sizeof(vga_mode4_sprite_t);
+    size_t size_std = sizeof(mode4_sprite_t);
     for (int i=0; i<MAX_AST_M; i++) {
         ast_m[i].active = false;
         unsigned ptr = ASTEROID_M_CONFIG + (i * size_std);
-        xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+        xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
     }
     
     // 3. Reset Small (Standard)
     for (int i=0; i<MAX_AST_S; i++) {
         ast_s[i].active = false;
         unsigned ptr = ASTEROID_S_CONFIG + (i * size_std);
-        xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+        xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
     }
 }
 
@@ -268,10 +269,10 @@ static void update_single(asteroid_t *a, int index, unsigned base_cfg, int size_
         int r = a->anim_frame; 
 
         // Update Matrix (Rotation)
-        xram0_struct_set(ptr, vga_mode4_asprite_t, transform[0],  cos_fix[r]); // SX
-        xram0_struct_set(ptr, vga_mode4_asprite_t, transform[1], -sin_fix[r]); // SHY
-        xram0_struct_set(ptr, vga_mode4_asprite_t, transform[3],  sin_fix[r]); // SHX
-        xram0_struct_set(ptr, vga_mode4_asprite_t, transform[4],  cos_fix[r]); // SY
+        xram0_struct_set(ptr, mode4_asprite_t, transform[0],  cos_fix[r]); // SX
+        xram0_struct_set(ptr, mode4_asprite_t, transform[1], -sin_fix[r]); // SHY
+        xram0_struct_set(ptr, mode4_asprite_t, transform[3],  sin_fix[r]); // SHX
+        xram0_struct_set(ptr, mode4_asprite_t, transform[4],  cos_fix[r]); // SY
 
         int16_t tx = t2_fix32[r]; 
         
@@ -281,55 +282,55 @@ static void update_single(asteroid_t *a, int index, unsigned base_cfg, int size_
         if (y_idx < 0) y_idx += MAX_ROTATION; // Safety wrap
         int16_t ty = t2_fix32[y_idx];
 
-        xram0_struct_set(ptr, vga_mode4_asprite_t, transform[2], tx); // TX
-        xram0_struct_set(ptr, vga_mode4_asprite_t, transform[5], ty); // TY
+        xram0_struct_set(ptr, mode4_asprite_t, transform[2], tx); // TX
+        xram0_struct_set(ptr, mode4_asprite_t, transform[5], ty); // TY
 
-        xram0_struct_set(ptr, vga_mode4_asprite_t, x_pos_px, sx);
-        xram0_struct_set(ptr, vga_mode4_asprite_t, y_pos_px, sy);
+        xram0_struct_set(ptr, mode4_asprite_t, x_pos_px, sx);
+        xram0_struct_set(ptr, mode4_asprite_t, y_pos_px, sy);
     } 
     else {
         // --- MED/SMALL (Standard Plane 2) ---
         // Just position (no rotation logic yet)
-        xram0_struct_set(ptr, vga_mode4_sprite_t, x_pos_px, sx);
-        xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, sy);
+        xram0_struct_set(ptr, mode4_sprite_t, x_pos_px, sx);
+        xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, sy);
         
         // Ensure data ptr is set (simple safeguard)
         uint16_t data = (a->type == AST_MEDIUM) ? ASTEROID_M_DATA : ASTEROID_S_DATA;
         uint8_t lsize = (a->type == AST_MEDIUM) ? 4 : 3;
         
-        xram0_struct_set(ptr, vga_mode4_sprite_t, xram_sprite_ptr, data);
-        xram0_struct_set(ptr, vga_mode4_sprite_t, log_size, lsize);
-        xram0_struct_set(ptr, vga_mode4_sprite_t, has_opacity_metadata, false);
+        xram0_struct_set(ptr, mode4_sprite_t, xram_sprite_ptr, data);
+        xram0_struct_set(ptr, mode4_sprite_t, log_size, lsize);
+        xram0_struct_set(ptr, mode4_sprite_t, has_opacity_metadata, false);
     }
 }
 
 void move_asteroids_offscreen(void) {
     // Loop through pools
     for(int i=0; i<MAX_AST_L; i++) {
-        // update_single(&ast_l[i], i, ASTEROID_L_CONFIG, sizeof(vga_mode4_asprite_t));
-        unsigned ptr = ASTEROID_L_CONFIG + (i * sizeof(vga_mode4_asprite_t));
-        xram0_struct_set(ptr, vga_mode4_asprite_t, y_pos_px, -100);
+        // update_single(&ast_l[i], i, ASTEROID_L_CONFIG, sizeof(mode4_asprite_t));
+        unsigned ptr = ASTEROID_L_CONFIG + (i * sizeof(mode4_asprite_t));
+        xram0_struct_set(ptr, mode4_asprite_t, y_pos_px, -100);
     }
     for(int i=0; i<MAX_AST_M; i++) {
-        unsigned ptr = ASTEROID_M_CONFIG + (i * sizeof(vga_mode4_sprite_t));
-        xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+        unsigned ptr = ASTEROID_M_CONFIG + (i * sizeof(mode4_sprite_t));
+        xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
     }
     for(int i=0; i<MAX_AST_S; i++) {
-        unsigned ptr = ASTEROID_S_CONFIG + (i * sizeof(vga_mode4_sprite_t));
-        xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+        unsigned ptr = ASTEROID_S_CONFIG + (i * sizeof(mode4_sprite_t));
+        xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
     }
 }
 
 void update_asteroids(void) {
     // Loop through pools
     for(int i=0; i<MAX_AST_L; i++) {
-        if (ast_l[i].active) update_single(&ast_l[i], i, ASTEROID_L_CONFIG, sizeof(vga_mode4_asprite_t));
+        if (ast_l[i].active) update_single(&ast_l[i], i, ASTEROID_L_CONFIG, sizeof(mode4_asprite_t));
     }
     for(int i=0; i<MAX_AST_M; i++) {
-        if (ast_m[i].active) update_single(&ast_m[i], i, ASTEROID_M_CONFIG, sizeof(vga_mode4_sprite_t));
+        if (ast_m[i].active) update_single(&ast_m[i], i, ASTEROID_M_CONFIG, sizeof(mode4_sprite_t));
     }
     for(int i=0; i<MAX_AST_S; i++) {
-        if (ast_s[i].active) update_single(&ast_s[i], i, ASTEROID_S_CONFIG, sizeof(vga_mode4_sprite_t));
+        if (ast_s[i].active) update_single(&ast_s[i], i, ASTEROID_S_CONFIG, sizeof(mode4_sprite_t));
     }
 }
 
@@ -401,15 +402,15 @@ static void spawn_child(AsteroidType type, int16_t x, int16_t y, int16_t vx, int
             // Set Config Immediately (So it doesn't wait for next update frame)
             // unsigned ptr;
             // if (type == AST_MEDIUM) {
-            //     ptr = ASTEROID_M_CONFIG + (i * sizeof(vga_mode4_sprite_t));
-            //     xram0_struct_set(ptr, vga_mode4_sprite_t, xram_sprite_ptr, ASTEROID_M_DATA);
-            //     xram0_struct_set(ptr, vga_mode4_sprite_t, log_size, 4); // 16x16
+            //     ptr = ASTEROID_M_CONFIG + (i * sizeof(mode4_sprite_t));
+            //     xram0_struct_set(ptr, mode4_sprite_t, xram_sprite_ptr, ASTEROID_M_DATA);
+            //     xram0_struct_set(ptr, mode4_sprite_t, log_size, 4); // 16x16
             // } else {
-            //     ptr = ASTEROID_S_CONFIG + (i * sizeof(vga_mode4_sprite_t));
-            //     xram0_struct_set(ptr, vga_mode4_sprite_t, xram_sprite_ptr, ASTEROID_S_DATA);
-            //     xram0_struct_set(ptr, vga_mode4_sprite_t, log_size, 3); // 8x8
+            //     ptr = ASTEROID_S_CONFIG + (i * sizeof(mode4_sprite_t));
+            //     xram0_struct_set(ptr, mode4_sprite_t, xram_sprite_ptr, ASTEROID_S_DATA);
+            //     xram0_struct_set(ptr, mode4_sprite_t, log_size, 3); // 8x8
             // }
-            // xram0_struct_set(ptr, vga_mode4_sprite_t, has_opacity_metadata, false);
+            // xram0_struct_set(ptr, mode4_sprite_t, has_opacity_metadata, false);
 
             // printf("Spawning Child Type %d at %d,%d (Slot %d)\n", type, x, y, i);
             
@@ -461,8 +462,8 @@ bool check_asteroid_hit(int16_t bx, int16_t by) {
                 spawn_child(AST_MEDIUM, ast_l[i].world_x, ast_l[i].world_y, ast_l[i].vx - 128, ast_l[i].vy + 128, true);
                 
                 // Hide sprite immediately
-                unsigned ptr = ASTEROID_L_CONFIG + (i * sizeof(vga_mode4_asprite_t));
-                xram0_struct_set(ptr, vga_mode4_asprite_t, y_pos_px, -100);
+                unsigned ptr = ASTEROID_L_CONFIG + (i * sizeof(mode4_asprite_t));
+                xram0_struct_set(ptr, mode4_asprite_t, y_pos_px, -100);
             }
             return true;
         }
@@ -497,8 +498,8 @@ bool check_asteroid_hit(int16_t bx, int16_t by) {
                 spawn_child(AST_SMALL, ast_m[i].world_x, ast_m[i].world_y, ast_m[i].vx - 128, ast_m[i].vy - 128, true);
 
                 // Hide sprite
-                unsigned ptr = ASTEROID_M_CONFIG + (i * sizeof(vga_mode4_sprite_t));
-                xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+                unsigned ptr = ASTEROID_M_CONFIG + (i * sizeof(mode4_sprite_t));
+                xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
             }
             return true;
         }
@@ -529,8 +530,8 @@ bool check_asteroid_hit(int16_t bx, int16_t by) {
                 asteroids_destroyed++;
 
                 // Hide sprite
-                unsigned ptr = ASTEROID_S_CONFIG + (i * sizeof(vga_mode4_sprite_t));
-                xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+                unsigned ptr = ASTEROID_S_CONFIG + (i * sizeof(mode4_sprite_t));
+                xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
             }
             return true;
         }
@@ -578,8 +579,8 @@ bool check_asteroid_hit_fighter(int16_t fx, int16_t fy) {
                     start_explosion(a_cx - 16, a_cy - 16);
                     
                     // Hide sprite
-                    unsigned ptr = ASTEROID_L_CONFIG + (i * sizeof(vga_mode4_asprite_t));
-                    xram0_struct_set(ptr, vga_mode4_asprite_t, y_pos_px, -100);
+                    unsigned ptr = ASTEROID_L_CONFIG + (i * sizeof(mode4_asprite_t));
+                    xram0_struct_set(ptr, mode4_asprite_t, y_pos_px, -100);
 
                     // Spawn Debris (one aims at player)
                     int16_t spread = 50;
@@ -612,8 +613,8 @@ bool check_asteroid_hit_fighter(int16_t fx, int16_t fy) {
                 start_explosion(ast_m[i].x, ast_m[i].y);
 
                 // Hide sprite
-                unsigned ptr = ASTEROID_M_CONFIG + (i * sizeof(vga_mode4_sprite_t));
-                xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+                unsigned ptr = ASTEROID_M_CONFIG + (i * sizeof(mode4_sprite_t));
+                xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
 
                 int16_t spread = 80;
                 spawn_child(AST_SMALL, ast_m[i].world_x, ast_m[i].world_y, ast_m[i].vx + spread, ast_m[i].vy - spread, false);
@@ -642,8 +643,8 @@ bool check_asteroid_hit_fighter(int16_t fx, int16_t fy) {
                 start_explosion(ast_s[i].x, ast_s[i].y);
 
             // Hide sprite
-            unsigned ptr = ASTEROID_S_CONFIG + (i * sizeof(vga_mode4_sprite_t));
-            xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+            unsigned ptr = ASTEROID_S_CONFIG + (i * sizeof(mode4_sprite_t));
+            xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
 
             return true;
         }
@@ -720,8 +721,8 @@ bool check_asteroid_hit_fighter(int16_t fx, int16_t fy) {
             start_explosion(ast_m[i].x, ast_m[i].y);
             
             // Hide Sprite
-            unsigned ptr = ASTEROID_M_CONFIG + (i * sizeof(vga_mode4_sprite_t));
-            xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+            unsigned ptr = ASTEROID_M_CONFIG + (i * sizeof(mode4_sprite_t));
+            xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
 
                         // Split into Smalls (one aims at player)
             int16_t spread = 80;
@@ -753,8 +754,8 @@ bool check_asteroid_hit_fighter(int16_t fx, int16_t fy) {
             ast_s[i].active = false;
             start_explosion(ast_s[i].x, ast_s[i].y);
 
-            unsigned ptr = ASTEROID_S_CONFIG + (i * sizeof(vga_mode4_sprite_t));
-            xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+            unsigned ptr = ASTEROID_S_CONFIG + (i * sizeof(mode4_sprite_t));
+            xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
             
             start_explosion(px, py);
             return;
@@ -785,8 +786,8 @@ bool check_asteroid_hit_no_score(int16_t bx, int16_t by) {
                 start_explosion(ast_l[i].x, ast_l[i].y);
                 // NO POINTS AWARDED
 
-                unsigned ptr = ASTEROID_L_CONFIG + (i * sizeof(vga_mode4_asprite_t));
-                xram0_struct_set(ptr, vga_mode4_asprite_t, y_pos_px, -100);
+                unsigned ptr = ASTEROID_L_CONFIG + (i * sizeof(mode4_asprite_t));
+                xram0_struct_set(ptr, mode4_asprite_t, y_pos_px, -100);
 
                 int16_t spread = 50;
                 spawn_child(AST_MEDIUM, ast_l[i].world_x, ast_l[i].world_y, ast_l[i].vx + spread, ast_l[i].vy - spread, false);
@@ -814,8 +815,8 @@ bool check_asteroid_hit_no_score(int16_t bx, int16_t by) {
                 ast_m[i].active = false;
                 start_explosion(ast_m[i].x, ast_m[i].y);
                 
-                unsigned ptr = ASTEROID_M_CONFIG + (i * sizeof(vga_mode4_sprite_t));
-                xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+                unsigned ptr = ASTEROID_M_CONFIG + (i * sizeof(mode4_sprite_t));
+                xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
 
                 int16_t spread = 80;
                 spawn_child(AST_SMALL, ast_m[i].world_x, ast_m[i].world_y, ast_m[i].vx + spread, ast_m[i].vy - spread, false);
@@ -843,8 +844,8 @@ bool check_asteroid_hit_no_score(int16_t bx, int16_t by) {
                 ast_s[i].active = false;
                 start_explosion(ast_s[i].x, ast_s[i].y);
 
-                unsigned ptr = ASTEROID_S_CONFIG + (i * sizeof(vga_mode4_sprite_t));
-                xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+                unsigned ptr = ASTEROID_S_CONFIG + (i * sizeof(mode4_sprite_t));
+                xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
             }
             return true;
         }

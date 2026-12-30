@@ -3,6 +3,7 @@
 #include "random.h"
 #include "sound.h"
 #include <rp6502.h>
+#include "xram.h"
 #include <stdint.h>
 #include <stdbool.h>
 #include <stdlib.h>
@@ -105,7 +106,7 @@ void set_fighter_frame(uint8_t fighter_idx, uint8_t frame_idx) {
     if (fighter_idx >= MAX_FIGHTERS) return; // Safety check
 
     // 1. Calculate address of the specific fighter's configuration struct
-    unsigned sprite_config_ptr = FIGHTER_CONFIG + (fighter_idx * sizeof(vga_mode4_sprite_t));
+    unsigned sprite_config_ptr = FIGHTER_CONFIG + (fighter_idx * sizeof(mode4_sprite_t));
 
     // 2. Calculate address of the specific frame image data
     //    Address = Start of Sheet + (Frame Number * Bytes per Frame)
@@ -113,7 +114,7 @@ void set_fighter_frame(uint8_t fighter_idx, uint8_t frame_idx) {
 
     // 3. Update the pointer in XRAM
     //    We only change where this specific sprite looks for pixels
-    xram0_struct_set(sprite_config_ptr, vga_mode4_sprite_t, xram_sprite_ptr, image_data_ptr);
+    xram0_struct_set(sprite_config_ptr, mode4_sprite_t, xram_sprite_ptr, image_data_ptr);
 }
 
 
@@ -209,9 +210,9 @@ void update_fighters(void)
                 // Animation done, kill fighter or respawn
                 fighters[i].is_exploding = false;
                 // Move sprite offscreen immediately when explosion finishes
-                unsigned ptr = FIGHTER_CONFIG + i * sizeof(vga_mode4_sprite_t);
-                xram0_struct_set(ptr, vga_mode4_sprite_t, x_pos_px, -100);
-                xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+                unsigned ptr = FIGHTER_CONFIG + i * sizeof(mode4_sprite_t);
+                xram0_struct_set(ptr, mode4_sprite_t, x_pos_px, -100);
+                xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
             }
 
             if (current_frame == 8 && !powerup.active) {
@@ -393,9 +394,9 @@ void fire_ebullet(void)
                         ebullets[current_ebullet_index].vy_rem = 0;
                         active_ebullet_count++;
                         
-                        unsigned bullet_ptr = EBULLET_CONFIG + current_ebullet_index * sizeof(vga_mode4_sprite_t);
-                        xram0_struct_set(bullet_ptr, vga_mode4_sprite_t, x_pos_px, fighters[i].x);
-                        xram0_struct_set(bullet_ptr, vga_mode4_sprite_t, y_pos_px, fighters[i].y);
+                        unsigned bullet_ptr = EBULLET_CONFIG + current_ebullet_index * sizeof(mode4_sprite_t);
+                        xram0_struct_set(bullet_ptr, mode4_sprite_t, x_pos_px, fighters[i].x);
+                        xram0_struct_set(bullet_ptr, mode4_sprite_t, y_pos_px, fighters[i].y);
 
                         play_sound(SFX_TYPE_ENEMY_FIRE, 440, PSG_WAVE_TRIANGLE, 0, 4, 3, 3);
                         
@@ -447,7 +448,7 @@ void update_ebullets(void)
             continue;  // Skip inactive bullets entirely
         }
         
-        unsigned ptr = EBULLET_CONFIG + i * sizeof(vga_mode4_sprite_t);
+        unsigned ptr = EBULLET_CONFIG + i * sizeof(mode4_sprite_t);
         
         if (player_x < ebullets[i].x + 2 &&
             player_x + 8 > ebullets[i].x &&
@@ -458,8 +459,8 @@ void update_ebullets(void)
             active_ebullet_count--;
             enemy_score++;
             
-            xram0_struct_set(ptr, vga_mode4_sprite_t, x_pos_px, -100);
-            xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+            xram0_struct_set(ptr, mode4_sprite_t, x_pos_px, -100);
+            xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
             
             continue;
         }
@@ -469,8 +470,8 @@ void update_ebullets(void)
                 // Hit!
                 ebullets[i].status = -1; // Kill bullet
                 active_ebullet_count--;
-                xram0_struct_set(ptr, vga_mode4_sprite_t, x_pos_px, -100);
-                xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+                xram0_struct_set(ptr, mode4_sprite_t, x_pos_px, -100);
+                xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
                 
                 continue; // Stop processing this bullet
             }
@@ -490,13 +491,13 @@ void update_ebullets(void)
         
         if (ebullets[i].x > -10 && ebullets[i].x < SCREEN_WIDTH + 10 &&
             ebullets[i].y > -10 && ebullets[i].y < SCREEN_HEIGHT + 10) {
-            xram0_struct_set(ptr, vga_mode4_sprite_t, x_pos_px, ebullets[i].x);
-            xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, ebullets[i].y);
+            xram0_struct_set(ptr, mode4_sprite_t, x_pos_px, ebullets[i].x);
+            xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, ebullets[i].y);
         } else {
             ebullets[i].status = -1;
             active_ebullet_count--;
-            xram0_struct_set(ptr, vga_mode4_sprite_t, x_pos_px, -100);
-            xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+            xram0_struct_set(ptr, mode4_sprite_t, x_pos_px, -100);
+            xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
         }
     }
 }
@@ -504,15 +505,15 @@ void update_ebullets(void)
 void render_fighters(void)
 {
     for (uint8_t i = 0; i < MAX_FIGHTERS; i++) {
-        unsigned ptr = FIGHTER_CONFIG + i * sizeof(vga_mode4_sprite_t);
+        unsigned ptr = FIGHTER_CONFIG + i * sizeof(mode4_sprite_t);
         
         if (fighters[i].status > 0 || fighters[i].is_exploding) {
-            xram0_struct_set(ptr, vga_mode4_sprite_t, x_pos_px, fighters[i].x);
-            xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, fighters[i].y);
+            xram0_struct_set(ptr, mode4_sprite_t, x_pos_px, fighters[i].x);
+            xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, fighters[i].y);
         } else if (fighters[i].status == 0) {
             // Only move offscreen on first frame of death (status just became 0)
-            xram0_struct_set(ptr, vga_mode4_sprite_t, x_pos_px, -100);
-            xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+            xram0_struct_set(ptr, mode4_sprite_t, x_pos_px, -100);
+            xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
         }
         // Skip fighters with status < 0 (already offscreen, respawning)
     }
@@ -522,9 +523,9 @@ void move_fighters_offscreen(void)
 {
     for (uint8_t i = 0; i < MAX_FIGHTERS; i++) {
         // if (fighters[i].status > 0) {
-            unsigned ptr = FIGHTER_CONFIG + i * sizeof(vga_mode4_sprite_t);
-            xram0_struct_set(ptr, vga_mode4_sprite_t, x_pos_px, -100);
-            xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+            unsigned ptr = FIGHTER_CONFIG + i * sizeof(mode4_sprite_t);
+            xram0_struct_set(ptr, mode4_sprite_t, x_pos_px, -100);
+            xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
             fighters[i].status = 0;
         // }
     }
@@ -534,9 +535,9 @@ void move_ebullets_offscreen(void)
 {
     for (uint8_t i = 0; i < MAX_EBULLETS; i++) {
         if (ebullets[i].status >= 0) {
-            unsigned ptr = EBULLET_CONFIG + i * sizeof(vga_mode4_sprite_t);
-            xram0_struct_set(ptr, vga_mode4_sprite_t, x_pos_px, -100);
-            xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+            unsigned ptr = EBULLET_CONFIG + i * sizeof(mode4_sprite_t);
+            xram0_struct_set(ptr, mode4_sprite_t, x_pos_px, -100);
+            xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
             ebullets[i].status = -1;
         }
     }

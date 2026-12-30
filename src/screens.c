@@ -1,6 +1,7 @@
 #include "screens.h"
 #include "constants.h"
 #include <rp6502.h>
+#include "xram.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
@@ -157,9 +158,9 @@ void show_game_over(void)
     // Move all bullets offscreen
     for (uint8_t i = 0; i < MAX_BULLETS; i++) {
         if (bullets[i].status >= 0) {
-            unsigned ptr = BULLET_CONFIG + i * sizeof(vga_mode4_sprite_t);
-            xram0_struct_set(ptr, vga_mode4_sprite_t, x_pos_px, -100);
-            xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+            unsigned ptr = BULLET_CONFIG + i * sizeof(mode4_sprite_t);
+            xram0_struct_set(ptr, mode4_sprite_t, x_pos_px, -100);
+            xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
             bullets[i].status = -1;
         }
     }
@@ -167,8 +168,8 @@ void show_game_over(void)
     // reset power-up state
     powerup.active = false;
     // Move power-up sprite offscreen
-    xram0_struct_set(POWERUP_CONFIG, vga_mode4_sprite_t, x_pos_px, -100);
-    xram0_struct_set(POWERUP_CONFIG, vga_mode4_sprite_t, y_pos_px, -100);
+    xram0_struct_set(POWERUP_CONFIG, mode4_sprite_t, x_pos_px, -100);
+    xram0_struct_set(POWERUP_CONFIG, mode4_sprite_t, y_pos_px, -100);
     
     // Reset player position to center
     reset_player_position();

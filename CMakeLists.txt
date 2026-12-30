@@ -1,15 +1,8 @@
-cmake_minimum_required(VERSION 3.18)
+cmake_minimum_required(VERSION 3.28)
 
-add_subdirectory(tools)
-
-# Add include directory for rp6502 platform headers on my system.
-# include_directories(/Users/rowe/Software/rp6502/llvm-mos/mos-platform/rp6502/include)
-
-set(LLVM_MOS_PLATFORM rp6502)
-find_package(llvm-mos-sdk REQUIRED)
+include(${CMAKE_CURRENT_LIST_DIR}/tools/rp6502.cmake)
 
 project(RPMegaFighter C CXX ASM)
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 add_compile_options(-g -gdwarf-4) # for rp6502-emu source-level debug
 
@@ -51,6 +44,12 @@ rp6502_executable(rpmegafighter
     DATA file
     RESET file
 )
+
+rp6502_web(rpmegafighter)
+
+# For size, at link time too: with LTO that is where the code is generated.
+target_compile_options(rpmegafighter PRIVATE -Os)
+target_link_options(rpmegafighter PRIVATE -Os)
 target_sources(rpmegafighter PRIVATE
     src/rpmegafighter.c
     src/highscore.c
@@ -81,6 +80,10 @@ rp6502_executable(gamepad_test
     DATA file
     RESET file
 )
+
+# For size, at link time too: with LTO that is where the code is generated.
+target_compile_options(gamepad_test PRIVATE -Os)
+target_link_options(gamepad_test PRIVATE -Os)
 target_sources(gamepad_test PRIVATE
     src/gamepad_test.c
 )

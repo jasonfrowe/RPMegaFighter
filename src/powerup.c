@@ -1,4 +1,5 @@
 #include <rp6502.h>
+#include "xram.h"
 #include <stdint.h>
 #include <stdbool.h>
 #include "powerup.h"
@@ -13,8 +14,8 @@ void render_powerup(void)
     if (powerup.active == false) {
         return;
     }
-    xram0_struct_set(POWERUP_CONFIG, vga_mode4_sprite_t, x_pos_px, powerup.x);
-    xram0_struct_set(POWERUP_CONFIG, vga_mode4_sprite_t, y_pos_px, powerup.y);
+    xram0_struct_set(POWERUP_CONFIG, mode4_sprite_t, x_pos_px, powerup.x);
+    xram0_struct_set(POWERUP_CONFIG, mode4_sprite_t, y_pos_px, powerup.y);
 
     return;
 }
@@ -36,8 +37,8 @@ void update_powerup(void)
         // Player collected power-up
         powerup.active = false;
         // Move power-up sprite offscreen
-        xram0_struct_set(POWERUP_CONFIG, vga_mode4_sprite_t, x_pos_px, -100);
-        xram0_struct_set(POWERUP_CONFIG, vga_mode4_sprite_t, y_pos_px, -100);
+        xram0_struct_set(POWERUP_CONFIG, mode4_sprite_t, x_pos_px, -100);
+        xram0_struct_set(POWERUP_CONFIG, mode4_sprite_t, y_pos_px, -100);
 
         sbullet_cooldown -= SBULLET_COOLDOWN_DECREASE;
         if (sbullet_cooldown < SBULLET_COOLDOWN_MIN) {
@@ -56,7 +57,7 @@ void update_powerup(void)
     if (powerup.timer <= 0) {
         powerup.active = false;
         // Move power-up sprite offscreen
-        xram0_struct_set(POWERUP_CONFIG, vga_mode4_sprite_t, x_pos_px, -100);
-        xram0_struct_set(POWERUP_CONFIG, vga_mode4_sprite_t, y_pos_px, -100);
+        xram0_struct_set(POWERUP_CONFIG, mode4_sprite_t, x_pos_px, -100);
+        xram0_struct_set(POWERUP_CONFIG, mode4_sprite_t, y_pos_px, -100);
     }
 }

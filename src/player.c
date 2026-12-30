@@ -6,6 +6,7 @@
 #include "random.h"
 #include "graphics.h"
 #include <rp6502.h>
+#include "xram.h"
 #include <stdint.h>
 #include <stdbool.h>
 #include <stdio.h> // added for printf debugging
@@ -142,7 +143,7 @@ void trigger_player_death(void) {
     draw_explosion_flash(death_x, death_y, 12, 8, 192);
     
     // Hide the player sprite immediately
-    xram0_struct_set(SPACECRAFT_CONFIG, vga_mode4_asprite_t, y_pos_px, -100);
+    xram0_struct_set(SPACECRAFT_CONFIG, mode4_asprite_t, y_pos_px, -100);
 }
 
 void reset_player_position(void)
@@ -155,8 +156,8 @@ void reset_player_position(void)
     player_thrust_y = 0;
     
     // Update sprite position
-    xram0_struct_set(SPACECRAFT_CONFIG, vga_mode4_asprite_t, x_pos_px, player_x);
-    xram0_struct_set(SPACECRAFT_CONFIG, vga_mode4_asprite_t, y_pos_px, player_y);
+    xram0_struct_set(SPACECRAFT_CONFIG, mode4_asprite_t, x_pos_px, player_x);
+    xram0_struct_set(SPACECRAFT_CONFIG, mode4_asprite_t, y_pos_px, player_y);
 }
 
 void update_player(bool demomode)
@@ -420,8 +421,8 @@ void update_player(bool demomode)
 void update_player_sprite(void)
 {
     // Update sprite position
-    RIA.step0 = sizeof(vga_mode4_asprite_t);
-    RIA.step1 = sizeof(vga_mode4_asprite_t);
+    RIA.step0 = sizeof(mode4_asprite_t);
+    RIA.step1 = sizeof(mode4_asprite_t);
     RIA.addr0 = SPACECRAFT_CONFIG + 12;
     RIA.addr1 = SPACECRAFT_CONFIG + 13;
     
@@ -434,12 +435,12 @@ void update_player_sprite(void)
     RIA.rw1 = (player_y >> 8) & 0xFF;
     
     // Update rotation transform matrix
-    xram0_struct_set(SPACECRAFT_CONFIG, vga_mode4_asprite_t, transform[0],  cos_fix[player_rotation]);
-    xram0_struct_set(SPACECRAFT_CONFIG, vga_mode4_asprite_t, transform[1], -sin_fix[player_rotation]);
-    xram0_struct_set(SPACECRAFT_CONFIG, vga_mode4_asprite_t, transform[2],  t2_fix4[player_rotation]);
-    xram0_struct_set(SPACECRAFT_CONFIG, vga_mode4_asprite_t, transform[3],  sin_fix[player_rotation]);
-    xram0_struct_set(SPACECRAFT_CONFIG, vga_mode4_asprite_t, transform[4],  cos_fix[player_rotation]);
-    xram0_struct_set(SPACECRAFT_CONFIG, vga_mode4_asprite_t, transform[5],  t2_fix4[SHIP_ROTATION_MAX - player_rotation + 1]);
+    xram0_struct_set(SPACECRAFT_CONFIG, mode4_asprite_t, transform[0],  cos_fix[player_rotation]);
+    xram0_struct_set(SPACECRAFT_CONFIG, mode4_asprite_t, transform[1], -sin_fix[player_rotation]);
+    xram0_struct_set(SPACECRAFT_CONFIG, mode4_asprite_t, transform[2],  t2_fix4[player_rotation]);
+    xram0_struct_set(SPACECRAFT_CONFIG, mode4_asprite_t, transform[3],  sin_fix[player_rotation]);
+    xram0_struct_set(SPACECRAFT_CONFIG, mode4_asprite_t, transform[4],  cos_fix[player_rotation]);
+    xram0_struct_set(SPACECRAFT_CONFIG, mode4_asprite_t, transform[5],  t2_fix4[SHIP_ROTATION_MAX - player_rotation + 1]);
 }
 
 void fire_bullet(void)
@@ -458,9 +459,9 @@ void fire_bullet(void)
         // Increment active bullet count
         active_bullet_count++;
         
-        unsigned ptr = BULLET_CONFIG + current_bullet_index * sizeof(vga_mode4_sprite_t);
-        xram0_struct_set(ptr, vga_mode4_sprite_t, x_pos_px, bullets[current_bullet_index].x);
-        xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, bullets[current_bullet_index].y);
+        unsigned ptr = BULLET_CONFIG + current_bullet_index * sizeof(mode4_sprite_t);
+        xram0_struct_set(ptr, mode4_sprite_t, x_pos_px, bullets[current_bullet_index].x);
+        xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, bullets[current_bullet_index].y);
         
         play_sound(SFX_TYPE_PLAYER_FIRE, 110, PSG_WAVE_SQUARE, 0, 3, 4, 2);
         

@@ -7,6 +7,7 @@
  */
 
 #include <rp6502.h>
+#include "xram.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
@@ -125,170 +126,170 @@ static void init_graphics(void)
     xregn(1, 0, 0, 1, 2);
     
     // Configure bitmap parameters
-    xram0_struct_set(BITMAP_CONFIG, vga_mode3_config_t, x_pos_px, 0);
-    xram0_struct_set(BITMAP_CONFIG, vga_mode3_config_t, y_pos_px, 0);
-    xram0_struct_set(BITMAP_CONFIG, vga_mode3_config_t, width_px, 320);
-    xram0_struct_set(BITMAP_CONFIG, vga_mode3_config_t, height_px, 180);
-    xram0_struct_set(BITMAP_CONFIG, vga_mode3_config_t, xram_data_ptr, 0);
-    xram0_struct_set(BITMAP_CONFIG, vga_mode3_config_t, xram_palette_ptr, 0xF000); // 0xFFFF);
+    xram0_struct_set(BITMAP_CONFIG, mode3_config_t, x_pos_px, 0);
+    xram0_struct_set(BITMAP_CONFIG, mode3_config_t, y_pos_px, 0);
+    xram0_struct_set(BITMAP_CONFIG, mode3_config_t, width_px, 320);
+    xram0_struct_set(BITMAP_CONFIG, mode3_config_t, height_px, 180);
+    xram0_struct_set(BITMAP_CONFIG, mode3_config_t, xram_data_ptr, 0);
+    xram0_struct_set(BITMAP_CONFIG, mode3_config_t, xram_palette_ptr, 0xF000); // 0xFFFF);
     
     // Enable Mode 3 bitmap (4-bit color)
     xregn(1, 0, 1, 4, 3, 3, BITMAP_CONFIG, 1);
     
     // Set up player spacecraft sprite (VGA Mode 4 - affine sprite with rotation)
-    SPACECRAFT_CONFIG = BITMAP_CONFIG + sizeof(vga_mode3_config_t);
+    SPACECRAFT_CONFIG = BITMAP_CONFIG + sizeof(mode3_config_t);
     
     // Initialize rotation transform matrix (identity at rotation 0)
     int16_t initial_rotation = get_player_rotation();
-    xram0_struct_set(SPACECRAFT_CONFIG, vga_mode4_asprite_t, transform[0],  cos_fix[initial_rotation]);
-    xram0_struct_set(SPACECRAFT_CONFIG, vga_mode4_asprite_t, transform[1], -sin_fix[initial_rotation]);
-    xram0_struct_set(SPACECRAFT_CONFIG, vga_mode4_asprite_t, transform[2],  t2_fix4[initial_rotation]);
-    xram0_struct_set(SPACECRAFT_CONFIG, vga_mode4_asprite_t, transform[3],  sin_fix[initial_rotation]);
-    xram0_struct_set(SPACECRAFT_CONFIG, vga_mode4_asprite_t, transform[4],  cos_fix[initial_rotation]);
-    xram0_struct_set(SPACECRAFT_CONFIG, vga_mode4_asprite_t, transform[5],  t2_fix4[SHIP_ROTATION_MAX - initial_rotation + 1]);
+    xram0_struct_set(SPACECRAFT_CONFIG, mode4_asprite_t, transform[0],  cos_fix[initial_rotation]);
+    xram0_struct_set(SPACECRAFT_CONFIG, mode4_asprite_t, transform[1], -sin_fix[initial_rotation]);
+    xram0_struct_set(SPACECRAFT_CONFIG, mode4_asprite_t, transform[2],  t2_fix4[initial_rotation]);
+    xram0_struct_set(SPACECRAFT_CONFIG, mode4_asprite_t, transform[3],  sin_fix[initial_rotation]);
+    xram0_struct_set(SPACECRAFT_CONFIG, mode4_asprite_t, transform[4],  cos_fix[initial_rotation]);
+    xram0_struct_set(SPACECRAFT_CONFIG, mode4_asprite_t, transform[5],  t2_fix4[SHIP_ROTATION_MAX - initial_rotation + 1]);
     
     // Set sprite position and properties
-    xram0_struct_set(SPACECRAFT_CONFIG, vga_mode4_asprite_t, x_pos_px, -100); //player_x);
-    xram0_struct_set(SPACECRAFT_CONFIG, vga_mode4_asprite_t, y_pos_px, -100); //player_y);
-    xram0_struct_set(SPACECRAFT_CONFIG, vga_mode4_asprite_t, xram_sprite_ptr, SPACESHIP_DATA);
-    xram0_struct_set(SPACECRAFT_CONFIG, vga_mode4_asprite_t, log_size, 3);  // 8x8 sprite (2^3)
-    xram0_struct_set(SPACECRAFT_CONFIG, vga_mode4_asprite_t, has_opacity_metadata, false);
+    xram0_struct_set(SPACECRAFT_CONFIG, mode4_asprite_t, x_pos_px, -100); //player_x);
+    xram0_struct_set(SPACECRAFT_CONFIG, mode4_asprite_t, y_pos_px, -100); //player_y);
+    xram0_struct_set(SPACECRAFT_CONFIG, mode4_asprite_t, xram_sprite_ptr, SPACESHIP_DATA);
+    xram0_struct_set(SPACECRAFT_CONFIG, mode4_asprite_t, log_size, 3);  // 8x8 sprite (2^3)
+    xram0_struct_set(SPACECRAFT_CONFIG, mode4_asprite_t, has_opacity_metadata, false);
 
     // Set up Asteroid L sprite (VGA Mode 4 - affine sprite)
-    ASTEROID_L_CONFIG = SPACECRAFT_CONFIG + sizeof(vga_mode4_asprite_t);
+    ASTEROID_L_CONFIG = SPACECRAFT_CONFIG + sizeof(mode4_asprite_t);
 
     for (uint8_t i = 0; i < COUNT_ASTEROID_L; i++) {
-        unsigned ptr = ASTEROID_L_CONFIG + i * sizeof(vga_mode4_asprite_t);
+        unsigned ptr = ASTEROID_L_CONFIG + i * sizeof(mode4_asprite_t);
 
         // Set identity transform with proper centering for 16x16 sprite
         // For no rotation: cos=256 (1.0), sin=0, offsets center the 16x16 sprite
-        xram0_struct_set(ptr, vga_mode4_asprite_t, transform[0], 0x0100);  // cos = 1.0
-        xram0_struct_set(ptr, vga_mode4_asprite_t, transform[1], 0);  // -sin = 0
-        xram0_struct_set(ptr, vga_mode4_asprite_t, transform[2], 0);  //
-        xram0_struct_set(ptr, vga_mode4_asprite_t, transform[3], 0);  // sin = 0
-        xram0_struct_set(ptr, vga_mode4_asprite_t, transform[4], 0x0100);  // cos = 1.0
-        xram0_struct_set(ptr, vga_mode4_asprite_t, transform[5], 0);  // 
+        xram0_struct_set(ptr, mode4_asprite_t, transform[0], 0x0100);  // cos = 1.0
+        xram0_struct_set(ptr, mode4_asprite_t, transform[1], 0);  // -sin = 0
+        xram0_struct_set(ptr, mode4_asprite_t, transform[2], 0);  //
+        xram0_struct_set(ptr, mode4_asprite_t, transform[3], 0);  // sin = 0
+        xram0_struct_set(ptr, mode4_asprite_t, transform[4], 0x0100);  // cos = 1.0
+        xram0_struct_set(ptr, mode4_asprite_t, transform[5], 0);  // 
 
         // Set sprite position and properties
-        xram0_struct_set(ptr, vga_mode4_asprite_t, x_pos_px, -100); // Start offscreen
-        xram0_struct_set(ptr, vga_mode4_asprite_t, y_pos_px, -100);
-        xram0_struct_set(ptr, vga_mode4_asprite_t, xram_sprite_ptr, ASTEROID_L_DATA);
-        xram0_struct_set(ptr, vga_mode4_asprite_t, log_size, 5);  // 32x32 sprite (2^5)
-        xram0_struct_set(ptr, vga_mode4_asprite_t, has_opacity_metadata, false);
+        xram0_struct_set(ptr, mode4_asprite_t, x_pos_px, -100); // Start offscreen
+        xram0_struct_set(ptr, mode4_asprite_t, y_pos_px, -100);
+        xram0_struct_set(ptr, mode4_asprite_t, xram_sprite_ptr, ASTEROID_L_DATA);
+        xram0_struct_set(ptr, mode4_asprite_t, log_size, 5);  // 32x32 sprite (2^5)
+        xram0_struct_set(ptr, mode4_asprite_t, has_opacity_metadata, false);
     }
 
     // Set up Earth background sprite (VGA Mode 4 - regular sprite)
-    EARTH_CONFIG = ASTEROID_L_CONFIG + COUNT_ASTEROID_L * sizeof(vga_mode4_asprite_t);
+    EARTH_CONFIG = ASTEROID_L_CONFIG + COUNT_ASTEROID_L * sizeof(mode4_asprite_t);
     
     // Initialize Earth sprite centered on screen
     earth_x = SCREEN_WIDTH / 2;
     earth_y = SCREEN_HEIGHT / 2;
     
-    xram0_struct_set(EARTH_CONFIG, vga_mode4_sprite_t, x_pos_px, earth_x);
-    xram0_struct_set(EARTH_CONFIG, vga_mode4_sprite_t, y_pos_px, earth_y);
-    xram0_struct_set(EARTH_CONFIG, vga_mode4_sprite_t, xram_sprite_ptr, EARTH_DATA);
-    xram0_struct_set(EARTH_CONFIG, vga_mode4_sprite_t, log_size, 5);  // 32x32 sprite (2^5)
-    xram0_struct_set(EARTH_CONFIG, vga_mode4_sprite_t, has_opacity_metadata, false);
+    xram0_struct_set(EARTH_CONFIG, mode4_sprite_t, x_pos_px, earth_x);
+    xram0_struct_set(EARTH_CONFIG, mode4_sprite_t, y_pos_px, earth_y);
+    xram0_struct_set(EARTH_CONFIG, mode4_sprite_t, xram_sprite_ptr, EARTH_DATA);
+    xram0_struct_set(EARTH_CONFIG, mode4_sprite_t, log_size, 5);  // 32x32 sprite (2^5)
+    xram0_struct_set(EARTH_CONFIG, mode4_sprite_t, has_opacity_metadata, false);
 
     // Set up fighter sprites (VGA Mode 4 - regular sprites)
-    FIGHTER_CONFIG = EARTH_CONFIG +  sizeof(vga_mode4_sprite_t);
+    FIGHTER_CONFIG = EARTH_CONFIG +  sizeof(mode4_sprite_t);
 
     for (uint8_t i = 0; i < MAX_FIGHTERS; i++) {
-        unsigned ptr = FIGHTER_CONFIG + i * sizeof(vga_mode4_sprite_t);
+        unsigned ptr = FIGHTER_CONFIG + i * sizeof(mode4_sprite_t);
         
         // Initialize sprite configuration
-        xram0_struct_set(ptr, vga_mode4_sprite_t, x_pos_px, -100);  // Start offscreen
-        xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
-        xram0_struct_set(ptr, vga_mode4_sprite_t, xram_sprite_ptr, FIGHTER_DATA);
-        xram0_struct_set(ptr, vga_mode4_sprite_t, log_size, 2);  // 4x4 sprite (2^2)
-        xram0_struct_set(ptr, vga_mode4_sprite_t, has_opacity_metadata, false);
+        xram0_struct_set(ptr, mode4_sprite_t, x_pos_px, -100);  // Start offscreen
+        xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
+        xram0_struct_set(ptr, mode4_sprite_t, xram_sprite_ptr, FIGHTER_DATA);
+        xram0_struct_set(ptr, mode4_sprite_t, log_size, 2);  // 4x4 sprite (2^2)
+        xram0_struct_set(ptr, mode4_sprite_t, has_opacity_metadata, false);
     }
     
     // Set up enemy bullet sprites (VGA Mode 4 - regular sprites)
-    EBULLET_CONFIG = FIGHTER_CONFIG + MAX_FIGHTERS * sizeof(vga_mode4_sprite_t);
+    EBULLET_CONFIG = FIGHTER_CONFIG + MAX_FIGHTERS * sizeof(mode4_sprite_t);
     
     for (uint8_t i = 0; i < MAX_EBULLETS; i++) {
-        unsigned ptr = EBULLET_CONFIG + i * sizeof(vga_mode4_sprite_t);
+        unsigned ptr = EBULLET_CONFIG + i * sizeof(mode4_sprite_t);
         
         // Initialize sprite configuration  
-        xram0_struct_set(ptr, vga_mode4_sprite_t, x_pos_px, -100);  // Start offscreen
-        xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
-        xram0_struct_set(ptr, vga_mode4_sprite_t, xram_sprite_ptr, EBULLET_DATA);
-        xram0_struct_set(ptr, vga_mode4_sprite_t, log_size, 1);  // 2x2 sprite (2^1)
-        xram0_struct_set(ptr, vga_mode4_sprite_t, has_opacity_metadata, false);  // Match fighter config
+        xram0_struct_set(ptr, mode4_sprite_t, x_pos_px, -100);  // Start offscreen
+        xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
+        xram0_struct_set(ptr, mode4_sprite_t, xram_sprite_ptr, EBULLET_DATA);
+        xram0_struct_set(ptr, mode4_sprite_t, log_size, 1);  // 2x2 sprite (2^1)
+        xram0_struct_set(ptr, mode4_sprite_t, has_opacity_metadata, false);  // Match fighter config
     }
     
     // Set up player bullet sprites (VGA Mode 4 - regular sprites)
-    BULLET_CONFIG = EBULLET_CONFIG + MAX_EBULLETS * sizeof(vga_mode4_sprite_t);
+    BULLET_CONFIG = EBULLET_CONFIG + MAX_EBULLETS * sizeof(mode4_sprite_t);
     
     for (uint8_t i = 0; i < MAX_BULLETS; i++) {
-        unsigned ptr = BULLET_CONFIG + i * sizeof(vga_mode4_sprite_t);
+        unsigned ptr = BULLET_CONFIG + i * sizeof(mode4_sprite_t);
         
         // Initialize sprite configuration  
-        xram0_struct_set(ptr, vga_mode4_sprite_t, x_pos_px, -100);  // Start offscreen
-        xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
-        xram0_struct_set(ptr, vga_mode4_sprite_t, xram_sprite_ptr, BULLET_DATA);
-        xram0_struct_set(ptr, vga_mode4_sprite_t, log_size, 1);  // 2x2 sprite (2^1)
-        xram0_struct_set(ptr, vga_mode4_sprite_t, has_opacity_metadata, false);
+        xram0_struct_set(ptr, mode4_sprite_t, x_pos_px, -100);  // Start offscreen
+        xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
+        xram0_struct_set(ptr, mode4_sprite_t, xram_sprite_ptr, BULLET_DATA);
+        xram0_struct_set(ptr, mode4_sprite_t, log_size, 1);  // 2x2 sprite (2^1)
+        xram0_struct_set(ptr, mode4_sprite_t, has_opacity_metadata, false);
     }
     
     // Set up super bullet sprites (VGA Mode 4 - regular sprites)
-    SBULLET_CONFIG = BULLET_CONFIG + MAX_BULLETS * sizeof(vga_mode4_sprite_t);
+    SBULLET_CONFIG = BULLET_CONFIG + MAX_BULLETS * sizeof(mode4_sprite_t);
     
     for (uint8_t i = 0; i < MAX_SBULLETS; i++) {
-        unsigned ptr = SBULLET_CONFIG + i * sizeof(vga_mode4_sprite_t);
+        unsigned ptr = SBULLET_CONFIG + i * sizeof(mode4_sprite_t);
         
         // Initialize sprite configuration  
-        xram0_struct_set(ptr, vga_mode4_sprite_t, x_pos_px, -100);  // Start offscreen
-        xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
-        xram0_struct_set(ptr, vga_mode4_sprite_t, xram_sprite_ptr, SBULLET_DATA);
-        xram0_struct_set(ptr, vga_mode4_sprite_t, log_size, 2);  // 4x4 sprite (2^2)
-        xram0_struct_set(ptr, vga_mode4_sprite_t, has_opacity_metadata, false);
+        xram0_struct_set(ptr, mode4_sprite_t, x_pos_px, -100);  // Start offscreen
+        xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
+        xram0_struct_set(ptr, mode4_sprite_t, xram_sprite_ptr, SBULLET_DATA);
+        xram0_struct_set(ptr, mode4_sprite_t, log_size, 2);  // 4x4 sprite (2^2)
+        xram0_struct_set(ptr, mode4_sprite_t, has_opacity_metadata, false);
     }
 
     // Initialize power-up sprite (VGA Mode 4 - regular sprite)
-    POWERUP_CONFIG = SBULLET_CONFIG + MAX_SBULLETS * sizeof(vga_mode4_sprite_t);
-    xram0_struct_set(POWERUP_CONFIG, vga_mode4_sprite_t, x_pos_px, -100);  // Start offscreen
-    xram0_struct_set(POWERUP_CONFIG, vga_mode4_sprite_t, y_pos_px, -100);
-    xram0_struct_set(POWERUP_CONFIG, vga_mode4_sprite_t, xram_sprite_ptr, POWERUP_DATA);
-    xram0_struct_set(POWERUP_CONFIG, vga_mode4_sprite_t, log_size, 3);  // 8x8 sprite (2^3)
-    xram0_struct_set(POWERUP_CONFIG, vga_mode4_sprite_t, has_opacity_metadata, false);
+    POWERUP_CONFIG = SBULLET_CONFIG + MAX_SBULLETS * sizeof(mode4_sprite_t);
+    xram0_struct_set(POWERUP_CONFIG, mode4_sprite_t, x_pos_px, -100);  // Start offscreen
+    xram0_struct_set(POWERUP_CONFIG, mode4_sprite_t, y_pos_px, -100);
+    xram0_struct_set(POWERUP_CONFIG, mode4_sprite_t, xram_sprite_ptr, POWERUP_DATA);
+    xram0_struct_set(POWERUP_CONFIG, mode4_sprite_t, log_size, 3);  // 8x8 sprite (2^3)
+    xram0_struct_set(POWERUP_CONFIG, mode4_sprite_t, has_opacity_metadata, false);
 
-    BOMBER_CONFIG = POWERUP_CONFIG + sizeof(vga_mode4_sprite_t);
-    xram0_struct_set(BOMBER_CONFIG, vga_mode4_sprite_t, x_pos_px, -100);  // Start offscreen
-    xram0_struct_set(BOMBER_CONFIG, vga_mode4_sprite_t, y_pos_px, -100);
-    xram0_struct_set(BOMBER_CONFIG, vga_mode4_sprite_t, xram_sprite_ptr, BOMBER_DATA);
-    xram0_struct_set(BOMBER_CONFIG, vga_mode4_sprite_t, log_size, 3);  // 8x8 sprite (2^3)
-    xram0_struct_set(BOMBER_CONFIG, vga_mode4_sprite_t, has_opacity_metadata, false);
+    BOMBER_CONFIG = POWERUP_CONFIG + sizeof(mode4_sprite_t);
+    xram0_struct_set(BOMBER_CONFIG, mode4_sprite_t, x_pos_px, -100);  // Start offscreen
+    xram0_struct_set(BOMBER_CONFIG, mode4_sprite_t, y_pos_px, -100);
+    xram0_struct_set(BOMBER_CONFIG, mode4_sprite_t, xram_sprite_ptr, BOMBER_DATA);
+    xram0_struct_set(BOMBER_CONFIG, mode4_sprite_t, log_size, 3);  // 8x8 sprite (2^3)
+    xram0_struct_set(BOMBER_CONFIG, mode4_sprite_t, has_opacity_metadata, false);
 
-    ASTEROID_M_CONFIG = BOMBER_CONFIG + sizeof(vga_mode4_sprite_t);
+    ASTEROID_M_CONFIG = BOMBER_CONFIG + sizeof(mode4_sprite_t);
     for (uint8_t i = 0; i < COUNT_ASTEROID_M; i++) {
-        unsigned ptr = ASTEROID_M_CONFIG + i * sizeof(vga_mode4_sprite_t);
-        xram0_struct_set(ptr, vga_mode4_sprite_t, x_pos_px, -100);  // Start offscreen
-        xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
-        xram0_struct_set(ptr, vga_mode4_sprite_t, xram_sprite_ptr, ASTEROID_M_DATA);
-        xram0_struct_set(ptr, vga_mode4_sprite_t, log_size, 4);  // 16x16 sprite (2^4)
-        xram0_struct_set(ptr, vga_mode4_sprite_t, has_opacity_metadata, false);
+        unsigned ptr = ASTEROID_M_CONFIG + i * sizeof(mode4_sprite_t);
+        xram0_struct_set(ptr, mode4_sprite_t, x_pos_px, -100);  // Start offscreen
+        xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
+        xram0_struct_set(ptr, mode4_sprite_t, xram_sprite_ptr, ASTEROID_M_DATA);
+        xram0_struct_set(ptr, mode4_sprite_t, log_size, 4);  // 16x16 sprite (2^4)
+        xram0_struct_set(ptr, mode4_sprite_t, has_opacity_metadata, false);
     }
         
-    ASTEROID_S_CONFIG = ASTEROID_M_CONFIG + COUNT_ASTEROID_M * sizeof(vga_mode4_sprite_t);
+    ASTEROID_S_CONFIG = ASTEROID_M_CONFIG + COUNT_ASTEROID_M * sizeof(mode4_sprite_t);
     for (uint8_t i = 0; i < COUNT_ASTEROID_S; i++) {
-        unsigned ptr = ASTEROID_S_CONFIG + i * sizeof(vga_mode4_sprite_t);
-        xram0_struct_set(ptr, vga_mode4_sprite_t, x_pos_px, -100);  // Start offscreen
-        xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
-        xram0_struct_set(ptr, vga_mode4_sprite_t, xram_sprite_ptr, ASTEROID_S_DATA);
-        xram0_struct_set(ptr, vga_mode4_sprite_t, log_size, 3);  // 8x8 sprite (2^3)
-        xram0_struct_set(ptr, vga_mode4_sprite_t, has_opacity_metadata, false);
+        unsigned ptr = ASTEROID_S_CONFIG + i * sizeof(mode4_sprite_t);
+        xram0_struct_set(ptr, mode4_sprite_t, x_pos_px, -100);  // Start offscreen
+        xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
+        xram0_struct_set(ptr, mode4_sprite_t, xram_sprite_ptr, ASTEROID_S_DATA);
+        xram0_struct_set(ptr, mode4_sprite_t, log_size, 3);  // 8x8 sprite (2^3)
+        xram0_struct_set(ptr, mode4_sprite_t, has_opacity_metadata, false);
     }
 
-    EXPLOSION_CONFIG = ASTEROID_S_CONFIG + COUNT_ASTEROID_S * sizeof(vga_mode4_sprite_t);
+    EXPLOSION_CONFIG = ASTEROID_S_CONFIG + COUNT_ASTEROID_S * sizeof(mode4_sprite_t);
     for (uint8_t i = 0; i < MAX_EXPLOSIONS; i++) {
-        unsigned ptr = EXPLOSION_CONFIG + i * sizeof(vga_mode4_sprite_t);
-        xram0_struct_set(ptr, vga_mode4_sprite_t, x_pos_px, -100);  // Start offscreen
-        xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
-        xram0_struct_set(ptr, vga_mode4_sprite_t, xram_sprite_ptr, EXPLOSION_DATA);
-        xram0_struct_set(ptr, vga_mode4_sprite_t, log_size, 4);  // 16x16 sprite (2^4)
-        xram0_struct_set(ptr, vga_mode4_sprite_t, has_opacity_metadata, false);
+        unsigned ptr = EXPLOSION_CONFIG + i * sizeof(mode4_sprite_t);
+        xram0_struct_set(ptr, mode4_sprite_t, x_pos_px, -100);  // Start offscreen
+        xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
+        xram0_struct_set(ptr, mode4_sprite_t, xram_sprite_ptr, EXPLOSION_DATA);
+        xram0_struct_set(ptr, mode4_sprite_t, log_size, 4);  // 16x16 sprite (2^4)
+        xram0_struct_set(ptr, mode4_sprite_t, has_opacity_metadata, false);
     }
 
     // Enable sprite modes:
@@ -310,9 +311,9 @@ static void init_graphics(void)
 
     // Enable text mode for on-screen messages
 
-    TEXT_CONFIG = EXPLOSION_CONFIG + MAX_EXPLOSIONS * sizeof(vga_mode4_sprite_t); // 0xEC32; //Config address for text mode
+    TEXT_CONFIG = EXPLOSION_CONFIG + MAX_EXPLOSIONS * sizeof(mode4_sprite_t); // 0xEC32; //Config address for text mode
     // Place text message data immediately after text config entries
-    text_message_addr = TEXT_CONFIG + NTEXT * sizeof(vga_mode1_config_t); // 0xEC42; // address to store text message
+    text_message_addr = TEXT_CONFIG + NTEXT * sizeof(mode1_config_t); // 0xEC42; // address to store text message
 
     // Debug: print config addresses and sizes to help diagnose overlaps
     printf("Config addresses:\n");
@@ -338,22 +339,22 @@ static void init_graphics(void)
     printf("  KEYBOARD_CONFIG=0x%X\n", KEYBOARD_INPUT);
     printf("  PSG_CONFIG=0x%X\n", PSG_XRAM_ADDR);
 
-    // printf("Struct sizes: vga_mode4_sprite_t=%u, vga_mode1_config_t=%u\n", (unsigned)sizeof(vga_mode4_sprite_t), (unsigned)sizeof(vga_mode1_config_t));
+    // printf("Struct sizes: mode4_sprite_t=%u, mode1_config_t=%u\n", (unsigned)sizeof(mode4_sprite_t), (unsigned)sizeof(mode1_config_t));
 
 
     for (uint8_t i = 0; i < NTEXT; i++) {
 
-        unsigned ptr = TEXT_CONFIG + i * sizeof(vga_mode1_config_t);
+        unsigned ptr = TEXT_CONFIG + i * sizeof(mode1_config_t);
 
-        xram0_struct_set(ptr, vga_mode1_config_t, x_wrap, 0);
-        xram0_struct_set(ptr, vga_mode1_config_t, y_wrap, 0);
-        xram0_struct_set(ptr, vga_mode1_config_t, x_pos_px, 7); //Bug: first char duplicated if not set to zero
-        xram0_struct_set(ptr, vga_mode1_config_t, y_pos_px, 1);
-        xram0_struct_set(ptr, vga_mode1_config_t, width_chars, MESSAGE_WIDTH);
-        xram0_struct_set(ptr, vga_mode1_config_t, height_chars, MESSAGE_HEIGHT);
-        xram0_struct_set(ptr, vga_mode1_config_t, xram_data_ptr, text_message_addr);
-        xram0_struct_set(ptr, vga_mode1_config_t, xram_palette_ptr, 0xFFFF);
-        xram0_struct_set(ptr, vga_mode1_config_t, xram_font_ptr, 0xFFFF);
+        xram0_struct_set(ptr, mode1_config_t, x_wrap, 0);
+        xram0_struct_set(ptr, mode1_config_t, y_wrap, 0);
+        xram0_struct_set(ptr, mode1_config_t, x_pos_px, 7); //Bug: first char duplicated if not set to zero
+        xram0_struct_set(ptr, mode1_config_t, y_pos_px, 1);
+        xram0_struct_set(ptr, mode1_config_t, width_chars, MESSAGE_WIDTH);
+        xram0_struct_set(ptr, mode1_config_t, height_chars, MESSAGE_HEIGHT);
+        xram0_struct_set(ptr, mode1_config_t, xram_data_ptr, text_message_addr);
+        xram0_struct_set(ptr, mode1_config_t, xram_palette_ptr, 0xFFFF);
+        xram0_struct_set(ptr, mode1_config_t, xram_font_ptr, 0xFFFF);
     }
 
     // 4 parameters: text mode, 8-bit, config, plane
@@ -482,8 +483,8 @@ static void init_game(void)
     powerup.active = false;
     powerup.timer = 0;
     // If not already, move power-up sprite offscreen
-    xram0_struct_set(POWERUP_CONFIG, vga_mode4_sprite_t, x_pos_px, -100);
-    xram0_struct_set(POWERUP_CONFIG, vga_mode4_sprite_t, y_pos_px, -100);
+    xram0_struct_set(POWERUP_CONFIG, mode4_sprite_t, x_pos_px, -100);
+    xram0_struct_set(POWERUP_CONFIG, mode4_sprite_t, y_pos_px, -100);
 
     printf("Game initialized\n");
 }
@@ -500,8 +501,8 @@ void render_game(void)
     earth_x -= scroll_dx;
     earth_y -= scroll_dy;
     
-    xram0_struct_set(EARTH_CONFIG, vga_mode4_sprite_t, x_pos_px, earth_x);
-    xram0_struct_set(EARTH_CONFIG, vga_mode4_sprite_t, y_pos_px, earth_y);
+    xram0_struct_set(EARTH_CONFIG, mode4_sprite_t, x_pos_px, earth_x);
+    xram0_struct_set(EARTH_CONFIG, mode4_sprite_t, y_pos_px, earth_y);
     
     // Update fighter sprite positions
     render_fighters();
@@ -519,12 +520,12 @@ void render_game(void)
 void hide_all_sprites(void)
 {
     // 1. Hide Player
-    xram0_struct_set(SPACECRAFT_CONFIG, vga_mode4_asprite_t, y_pos_px, -100);
+    xram0_struct_set(SPACECRAFT_CONFIG, mode4_asprite_t, y_pos_px, -100);
 
     // 2. Hide Special Objects
-    xram0_struct_set(POWERUP_CONFIG, vga_mode4_sprite_t, y_pos_px, -100);
-    xram0_struct_set(BOMBER_CONFIG, vga_mode4_sprite_t, y_pos_px, -100);
-    // xram0_struct_set(MARKER_CONFIG, vga_mode4_sprite_t, y_pos_px, -100);
+    xram0_struct_set(POWERUP_CONFIG, mode4_sprite_t, y_pos_px, -100);
+    xram0_struct_set(BOMBER_CONFIG, mode4_sprite_t, y_pos_px, -100);
+    // xram0_struct_set(MARKER_CONFIG, mode4_sprite_t, y_pos_px, -100);
 
     // 3. Hide Swarms
     // (We reuse the helpers you likely wrote for show_game_over, 
@@ -536,10 +537,10 @@ void hide_all_sprites(void)
     move_asteroids_offscreen();
 
     // 4. Hide Player Bullets (Manual loop just in case)
-    size_t sprite_size = sizeof(vga_mode4_sprite_t);
+    size_t sprite_size = sizeof(mode4_sprite_t);
     for (uint8_t i = 0; i < MAX_BULLETS; i++) {
         unsigned ptr = BULLET_CONFIG + (i * sprite_size);
-        xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+        xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
     }
 
     // Reset Earth position

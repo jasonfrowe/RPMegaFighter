@@ -3,6 +3,7 @@
 #include "fighters.h"
 #include "sound.h"
 #include <rp6502.h>
+#include "xram.h"
 #include <stdint.h>
 #include <stdbool.h>
 #include "sbullets.h"
@@ -83,8 +84,8 @@ void update_bullets(void)
             for (uint8_t i = 0; i < MAX_BULLETS; i++) {
                 uint8_t mask = 1 << i;
                 if (bullet_sprite_dirty & mask) {
-                    unsigned ptr = BULLET_CONFIG + i * sizeof(vga_mode4_sprite_t);
-                    xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+                    unsigned ptr = BULLET_CONFIG + i * sizeof(mode4_sprite_t);
+                    xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
                     bullet_sprite_dirty &= ~mask;
                 }
             }
@@ -98,8 +99,8 @@ void update_bullets(void)
         if (bullets[i].status < 0) {
             // Only update sprite if dirty (just became inactive)
             if (bullet_sprite_dirty & mask) {
-                unsigned ptr = BULLET_CONFIG + i * sizeof(vga_mode4_sprite_t);
-                xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+                unsigned ptr = BULLET_CONFIG + i * sizeof(mode4_sprite_t);
+                xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
                 bullet_sprite_dirty &= ~mask; // Clear dirty flag
             }
             continue;  // Bullet is inactive
@@ -145,9 +146,9 @@ void update_bullets(void)
         if (bullets[i].x > 0 && bullets[i].x < SCREEN_WIDTH && 
             bullets[i].y > 0 && bullets[i].y < SCREEN_HEIGHT) {
             // Update sprite hardware position (always update active bullets)
-            unsigned ptr = BULLET_CONFIG + i * sizeof(vga_mode4_sprite_t);
-            xram0_struct_set(ptr, vga_mode4_sprite_t, x_pos_px, bullets[i].x);
-            xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, bullets[i].y);
+            unsigned ptr = BULLET_CONFIG + i * sizeof(mode4_sprite_t);
+            xram0_struct_set(ptr, mode4_sprite_t, x_pos_px, bullets[i].x);
+            xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, bullets[i].y);
         } else {
             // Bullet went off screen, deactivate it
             bullets[i].status = -1;

@@ -3,6 +3,7 @@
 #include "player.h" // scroll_x, scroll_y, random
 #include "random.h"
 #include <rp6502.h>
+#include "xram.h"
 #include <stdlib.h>
 
 explosion_t explosions[MAX_EXPLOSIONS];
@@ -13,13 +14,13 @@ int16_t active_explosion_count = 0;
 // INIT
 // ---------------------------------------------------------
 void init_explosions(void) {
-    size_t size = sizeof(vga_mode4_sprite_t);
+    size_t size = sizeof(mode4_sprite_t);
     active_explosion_count = 0;
     for (int i = 0; i < MAX_EXPLOSIONS; i++) {
         explosions[i].active = false;
         
         unsigned ptr = EXPLOSION_CONFIG + (i * size);
-        xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+        xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
     }
 }
 
@@ -28,7 +29,7 @@ void init_explosions(void) {
 // ---------------------------------------------------------
 void start_explosion(int16_t x, int16_t y) {
     int particles_spawned = 0;
-    size_t size = sizeof(vga_mode4_sprite_t);
+    size_t size = sizeof(mode4_sprite_t);
     
     // Try to spawn 4 particles for a nice cluster
     for (int i = 0; i < MAX_EXPLOSIONS; i++) {
@@ -54,13 +55,13 @@ void start_explosion(int16_t x, int16_t y) {
             // Calculate offset: 4x4 sprite = 16 pixels * 2 bytes = 32 bytes per frame
             uint16_t offset = 2 * 32; 
 
-            xram0_struct_set(ptr, vga_mode4_sprite_t, xram_sprite_ptr,(uint16_t)(EXPLOSION_DATA + offset));
-            xram0_struct_set(ptr, vga_mode4_sprite_t, log_size, 2); // 4x4
-            xram0_struct_set(ptr, vga_mode4_sprite_t, has_opacity_metadata, false);
+            xram0_struct_set(ptr, mode4_sprite_t, xram_sprite_ptr,(uint16_t)(EXPLOSION_DATA + offset));
+            xram0_struct_set(ptr, mode4_sprite_t, log_size, 2); // 4x4
+            xram0_struct_set(ptr, mode4_sprite_t, has_opacity_metadata, false);
             
             // Note: Position is set in update loop, or can set here initially
-            xram0_struct_set(ptr, vga_mode4_sprite_t, x_pos_px, explosions[i].x);
-            xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, explosions[i].y);
+            xram0_struct_set(ptr, mode4_sprite_t, x_pos_px, explosions[i].x);
+            xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, explosions[i].y);
 
             particles_spawned++;
             if (particles_spawned >= 4) break; 
@@ -77,7 +78,7 @@ void update_explosions(void) {
         return;
     }
     
-    size_t size = sizeof(vga_mode4_sprite_t);
+    size_t size = sizeof(mode4_sprite_t);
 
     for (int i = 0; i < MAX_EXPLOSIONS; i++) {
         if (!explosions[i].active) continue;
@@ -99,14 +100,14 @@ void update_explosions(void) {
                 explosions[i].active = false;
                 active_explosion_count--;
                 unsigned ptr = EXPLOSION_CONFIG + (i * size);
-                xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+                xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
                 continue;
             }
             
             // Update Pointer
             unsigned ptr = EXPLOSION_CONFIG + (i * size);
             uint16_t offset = explosions[i].frame * 32; 
-            xram0_struct_set(ptr, vga_mode4_sprite_t, xram_sprite_ptr, (uint16_t)(EXPLOSION_DATA + offset));
+            xram0_struct_set(ptr, mode4_sprite_t, xram_sprite_ptr, (uint16_t)(EXPLOSION_DATA + offset));
         }
 
         // Render
@@ -114,7 +115,7 @@ void update_explosions(void) {
         explosions[i].y -= scroll_dy;
         
         unsigned ptr = EXPLOSION_CONFIG + (i * size);
-        xram0_struct_set(ptr, vga_mode4_sprite_t, x_pos_px, explosions[i].x);
-        xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, explosions[i].y);
+        xram0_struct_set(ptr, mode4_sprite_t, x_pos_px, explosions[i].x);
+        xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, explosions[i].y);
     }
 }

@@ -138,15 +138,15 @@ The project includes a small, optional interactive input test (`init_input_syste
 To enable the test for a local build, configure CMake with the option enabled and then build:
 
 ```bash
-cmake -B build -DENABLE_INPUT_TEST=ON
-cmake --build build
+cmake --preset llvm-mos/Release -DENABLE_INPUT_TEST=ON
+cmake --build --preset llvm-mos/Release
 ```
 
 To disable the test, omit the option (the default) or explicitly set it to `OFF`:
 
 ```bash
-cmake -B build -DENABLE_INPUT_TEST=OFF
-cmake --build build
+cmake --preset llvm-mos/Release -DENABLE_INPUT_TEST=OFF
+cmake --build --preset llvm-mos/Release
 ```
 
 The CMake option is implemented as `ENABLE_INPUT_TEST` and adds the `INPUT_TEST` compile definition to the `rpmegafighter` target when ON.

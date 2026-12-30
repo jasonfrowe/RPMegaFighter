@@ -1,4 +1,5 @@
 #include <rp6502.h>
+#include "xram.h"
 #include <stdio.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -67,16 +68,16 @@ void spawn_bomber(int level) {
     }
 
     // Initialize Sprite Config (Mode 4 Swarm)
-    xram0_struct_set(BOMBER_CONFIG, vga_mode4_sprite_t, xram_sprite_ptr, BOMBER_DATA);
-    xram0_struct_set(BOMBER_CONFIG, vga_mode4_sprite_t, log_size, 3); // 3 = 8x8
-    xram0_struct_set(BOMBER_CONFIG, vga_mode4_sprite_t, has_opacity_metadata, false);
+    xram0_struct_set(BOMBER_CONFIG, mode4_sprite_t, xram_sprite_ptr, BOMBER_DATA);
+    xram0_struct_set(BOMBER_CONFIG, mode4_sprite_t, log_size, 3); // 3 = 8x8
+    xram0_struct_set(BOMBER_CONFIG, mode4_sprite_t, has_opacity_metadata, false);
     
     printf("WARNING: Bomber Spawned at %d, %d\n", (int)bomber.x, (int)bomber.y);
 }
 
 void update_bomber(void) {
     if (!bomber.active) {
-        xram0_struct_set(BOMBER_CONFIG, vga_mode4_sprite_t, y_pos_px, -100);
+        xram0_struct_set(BOMBER_CONFIG, mode4_sprite_t, y_pos_px, -100);
         return;
     }
 
@@ -148,8 +149,8 @@ void update_bomber(void) {
     // 4. RENDER
     // ---------------------------------------------------------
     // No casting needed, values are stable integers
-    xram0_struct_set(BOMBER_CONFIG, vga_mode4_sprite_t, x_pos_px, bomber.x);
-    xram0_struct_set(BOMBER_CONFIG, vga_mode4_sprite_t, y_pos_px, bomber.y);
+    xram0_struct_set(BOMBER_CONFIG, mode4_sprite_t, x_pos_px, bomber.x);
+    xram0_struct_set(BOMBER_CONFIG, mode4_sprite_t, y_pos_px, bomber.y);
 
     // ---------------------------------------------------------
     // 5. COLLISION (Using Earth struct properties)

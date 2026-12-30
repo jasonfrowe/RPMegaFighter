@@ -2,6 +2,7 @@
 #include "constants.h"
 #include "sound.h"
 #include <rp6502.h>
+#include "xram.h"
 #include <stdint.h>
 #include <stdbool.h>
 
@@ -60,9 +61,9 @@ void move_sbullets_offscreen(void)
     for (uint8_t i = 0; i < MAX_SBULLETS; i++) {
         if (sbullets[i].status >= 0) {
             sbullets[i].status = -1;
-            unsigned ptr = SBULLET_CONFIG + i * sizeof(vga_mode4_sprite_t);
-            xram0_struct_set(ptr, vga_mode4_sprite_t, x_pos_px, -100);
-            xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+            unsigned ptr = SBULLET_CONFIG + i * sizeof(mode4_sprite_t);
+            xram0_struct_set(ptr, mode4_sprite_t, x_pos_px, -100);
+            xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
         }
     }
 }
@@ -158,9 +159,9 @@ void update_sbullets(void)
         for (uint8_t i = 0; i < MAX_SBULLETS; i++) {
             if (sbullets[i].status >= 0) {
                 sbullets[i].status = -1;
-                unsigned ptr = SBULLET_CONFIG + i * sizeof(vga_mode4_sprite_t);
-                xram0_struct_set(ptr, vga_mode4_sprite_t, x_pos_px, -100);
-                xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+                unsigned ptr = SBULLET_CONFIG + i * sizeof(mode4_sprite_t);
+                xram0_struct_set(ptr, mode4_sprite_t, x_pos_px, -100);
+                xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
             }
         }
         sbullet_lifetime_timer = 0;
@@ -170,9 +171,9 @@ void update_sbullets(void)
     for (uint8_t i = 0; i < MAX_SBULLETS; i++) {
         if (sbullets[i].status < 0) {
             // Move sprite offscreen when inactive
-            unsigned ptr = SBULLET_CONFIG + i * sizeof(vga_mode4_sprite_t);
-            xram0_struct_set(ptr, vga_mode4_sprite_t, x_pos_px, -100);
-            xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+            unsigned ptr = SBULLET_CONFIG + i * sizeof(mode4_sprite_t);
+            xram0_struct_set(ptr, mode4_sprite_t, x_pos_px, -100);
+            xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
             continue;
         }
         
@@ -180,9 +181,9 @@ void update_sbullets(void)
         if (check_bullet_fighter_collision(sbullets[i].x, sbullets[i].y, &player_score, &game_score)) {
             // Hit a fighter - deactivate bullet
             // sbullets[i].status = -1;
-            // unsigned ptr = SBULLET_CONFIG + i * sizeof(vga_mode4_sprite_t);
-            // xram0_struct_set(ptr, vga_mode4_sprite_t, x_pos_px, -100);
-            // xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+            // unsigned ptr = SBULLET_CONFIG + i * sizeof(mode4_sprite_t);
+            // xram0_struct_set(ptr, mode4_sprite_t, x_pos_px, -100);
+            // xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
             continue;
         }
         
@@ -205,15 +206,15 @@ void update_sbullets(void)
         if (sbullets[i].x >= 0 && sbullets[i].x < SCREEN_WIDTH &&
             sbullets[i].y >= 0 && sbullets[i].y < SCREEN_HEIGHT) {
             // Update sprite position
-            unsigned ptr = SBULLET_CONFIG + i * sizeof(vga_mode4_sprite_t);
-            xram0_struct_set(ptr, vga_mode4_sprite_t, x_pos_px, sbullets[i].x);
-            xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, sbullets[i].y);
+            unsigned ptr = SBULLET_CONFIG + i * sizeof(mode4_sprite_t);
+            xram0_struct_set(ptr, mode4_sprite_t, x_pos_px, sbullets[i].x);
+            xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, sbullets[i].y);
         } else {
             // Off screen - deactivate
             sbullets[i].status = -1;
-            unsigned ptr = SBULLET_CONFIG + i * sizeof(vga_mode4_sprite_t);
-            xram0_struct_set(ptr, vga_mode4_sprite_t, x_pos_px, -100);
-            xram0_struct_set(ptr, vga_mode4_sprite_t, y_pos_px, -100);
+            unsigned ptr = SBULLET_CONFIG + i * sizeof(mode4_sprite_t);
+            xram0_struct_set(ptr, mode4_sprite_t, x_pos_px, -100);
+            xram0_struct_set(ptr, mode4_sprite_t, y_pos_px, -100);
         }
     }
 }
