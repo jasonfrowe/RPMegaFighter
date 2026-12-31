@@ -212,7 +212,7 @@ bool show_title(void)
         }
 
         uint8_t before = chosen;
-        if (pressed & PRESS_ESC) choose(&title, TITLE_QUIT);
+        if (pressed & (PRESS_ESC | PRESS_BACK)) choose(&title, TITLE_QUIT);
         bool wanted = run_menu(&title);
         if (chosen != before) {
             if (chosen == TITLE_CONTROLS) draw_controls();
@@ -239,9 +239,9 @@ bool show_title(void)
 // PAUSE
 // ============================================================================
 
-static const char *const pause_lines[] = {"RESUME", "END GAME", "QUIT"};
-enum { LINE_RESUME, LINE_END_GAME, LINE_QUIT };
-static const Menu pause = {&panel_window, 2, 16, 2, 3, COL_PANEL, pause_lines};
+static const char *const pause_lines[] = {"RESUME", "TITLE SCREEN"};
+enum { LINE_RESUME, LINE_TITLE };
+static const Menu pause = {&panel_window, 3, 18, 2, 2, COL_PANEL, pause_lines};
 
 // These are on the text's plane, and so in front of it. The game's next frame puts them back.
 static void hide_big_sprites(void)
@@ -261,17 +261,16 @@ PauseAnswer show_pause(void)
     draw_menu(&pause);
     while (true) {
         next_frame();
-        if (pressed & (PRESS_ESC | PRESS_BACK)) {
+        // Start goes on, whatever is chosen. (Enter is Start too, but here it chooses)
+        if ((pressed & (PRESS_ESC | PRESS_BACK | PRESS_PAUSE)) && !(pressed & PRESS_FIRE)) {
             chosen = LINE_RESUME;
             break;
         }
         if (run_menu(&pause)) break;
     }
-    if (chosen == LINE_QUIT) quit();
-
     close_window(&panel_window);
     swallow_buttons();
-    if (chosen == LINE_END_GAME) return PAUSE_END_GAME;
+    if (chosen == LINE_TITLE) return PAUSE_TITLE;
     if (player_is_dying) show_crash();
     start_gameplay_music();
     return PAUSE_RESUME;

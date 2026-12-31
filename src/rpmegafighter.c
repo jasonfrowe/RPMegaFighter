@@ -498,16 +498,22 @@ static void next_level(void)
     draw_hud();
 }
 
+static bool left_game; // for the title, from the pause
+
 // Until the game is over, or the demo
 static void run_game(void)
 {
+    left_game = false;
     while (true) {
         next_frame();
 
         if (demo_mode_active) {
             if (pressed || ++demo_frames >= DEMO_DURATION_FRAMES) return;
         } else if (pressed & (PRESS_PAUSE | PRESS_ESC)) {
-            if (show_pause() == PAUSE_END_GAME) return;
+            if (show_pause() == PAUSE_TITLE) {
+                left_game = true;
+                return;
+            }
         }
 
         update_game();
@@ -539,6 +545,7 @@ int main(void)
         enter_game();
         run_game();
         stop_music();
-        if (!demo_mode_active) show_results();
+        // Whoever leaves goes straight to the title, unless there's a high score to sign
+        if (!demo_mode_active && (!left_game || check_high_score(game_score) >= 0)) show_results();
     }
 }

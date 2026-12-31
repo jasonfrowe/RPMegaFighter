@@ -7,10 +7,11 @@ level is faster than the one before.
 Steer, thrust  Stick or D-pad  Arrows
 Main gun       A               Space
 Spread gun     X               C
-Pause          Start           Enter or Esc
+Pause          Start           Enter, P, Esc
 Menus          Up/Down, A      Up/Down, Space
 
-Quit is on the title and in the pause.
+The pause has the way to the title, and
+the title has Quit.
 
 A fighter is worth 1 point, asteroids 2, 7
 and 15. You lose 10 or 20 by hitting a small

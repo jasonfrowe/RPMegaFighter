@@ -71,17 +71,3 @@ target_sources(rpmegafighter PRIVATE
     src/asteroids.c
     src/explosions.c
 )
-
-# Gamepad test utility
-add_executable(gamepad_test)
-rp6502_executable(gamepad_test
-    DATA file
-    RESET file
-)
-
-# For size, at link time too: with LTO that is where the code is generated.
-target_compile_options(gamepad_test PRIVATE -Os)
-target_link_options(gamepad_test PRIVATE -Os)
-target_sources(gamepad_test PRIVATE
-    src/gamepad_test.c
-)

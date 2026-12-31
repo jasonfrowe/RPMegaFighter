@@ -14,7 +14,7 @@ void next_frame(void);
 // True: nobody did anything for a minute, so show the demo
 bool show_title(void);
 
-typedef enum { PAUSE_RESUME, PAUSE_END_GAME } PauseAnswer;
+typedef enum { PAUSE_RESUME, PAUSE_TITLE } PauseAnswer;
 PauseAnswer show_pause(void);
 
 void show_level_up(void);

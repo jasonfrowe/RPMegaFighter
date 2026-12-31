@@ -1,7 +1,7 @@
 # Mega Super Fighter Challenge
 for the [Picocomputer 6502](https://picocomputer.github.io/)
 
-Download the latest pacakge: [2025.12.11/v0.91](https://github.com/jasonfrowe/RPMegaFighter/releases/download/v0.91/rpmegafighter_v091.zip)  
+Download it from the [latest release](https://github.com/jasonfrowe/RPMegaFighter/releases/latest).
 
 <!-- rp6502
 preset: llvm-mos/Release
@@ -34,20 +34,10 @@ Choose **START** to begin the game.
 | **Reverse engines** | Stick or D-pad, down | Down |
 | **Main gun** | A | Space |
 | **Spread gun** (slow, limited range) | X | C |
-| **Pause** | Start | Enter or Esc |
+| **Pause** | Start | Enter, P or Esc |
 
-The menus work with either: up and down, then the main gun or Start. **Pause** has *Resume*, *End game* and *Quit*;
-the title has *Quit* too. A minute on the title without a button shows a demo.
-
-### Controller Configuration
-If the default controls do not suit your gamepad, you can remap them using the included helper program.
-
-1.  Run `gamepad_mapper.rp6502`.
-2.  Follow the on-screen prompts to press the specific buttons you wish to map to game actions.
-3.  Your settings are automatically saved to a file named `JOYSTICK.DAT`.
-4.  Run `rpmegafighter.rp6502`. The game will detect and load your custom configuration automatically.
-
-**To reset to default controls:** Simply delete the `JOYSTICK.DAT` file from your storage.
+The menus work with either: up and down, then the main gun or Start. B or Esc goes back. **Pause** has *Resume* and *Title screen*;
+the title has *Quit*. A minute on the title without a button shows a demo.
 
 ## Points Strategy
 **Scoring Points:**

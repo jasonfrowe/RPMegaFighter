@@ -116,10 +116,6 @@ ButtonMapping get_button_mapping(uint8_t player_id, GameAction action);
 // Reset to default button mappings
 void reset_button_mappings(uint8_t player_id);
 
-// Load joystick configuration from file (returns true if successful)
-bool load_joystick_config(void);
 
-// Save joystick configuration to file
-bool save_joystick_config(void);
 
 #endif // INPUT_H
