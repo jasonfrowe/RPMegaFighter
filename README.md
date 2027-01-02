@@ -37,7 +37,7 @@ Choose **START** to begin the game.
 | **Pause** | Start | Enter, P or Esc |
 
 The menus work with either: up and down, then the main gun or Start. B or Esc goes back. **Pause** has *Resume* and *Title screen*;
-the title has *Quit*. A minute on the title without a button shows a demo.
+the title has *Quit* if a launcher, such as the [Arcade](https://github.com/jasonfrowe/RP6502_Arcade), started the game. A minute on the title without a button shows a demo.
 
 ## Points Strategy
 **Scoring Points:**

@@ -11,7 +11,7 @@ Pause          Start           Enter, P, Esc
 Menus          Up/Down, A      Up/Down, Space
 
 The pause has the way to the title, and
-the title has Quit.
+the title has Quit if a launcher started the game.
 
 A fighter is worth 1 point, asteroids 2, 7
 and 15. You lose 10 or 20 by hitting a small

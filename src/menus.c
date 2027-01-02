@@ -109,7 +109,8 @@ static bool run_menu(const Menu *m)
 
 static const char *const title_lines[] = {"START", "CONTROLS", "QUIT"};
 enum { TITLE_START, TITLE_CONTROLS, TITLE_QUIT };
-static const Menu title = {&bar_window, 0, 12, 1, 3, COL_NONE, title_lines};
+// QUIT is there only if a launcher started us: without one, exit() stops a MiSTer, a Pocket, RetroArch or a web page for good
+static Menu title = {&bar_window, 0, 12, 1, 3, COL_NONE, title_lines};
 
 #define SIDE_COLS 17
 #define SIDE_ROWS 11
@@ -182,6 +183,7 @@ static void draw_controls(void)
 
 bool show_title(void)
 {
+    title.count = ria_attr_get(RIA_ATTR_LAUNCHER) > 0 ? 3 : TITLE_QUIT;
     hide_all_sprites();
     close_window(&bar_window);
     close_window(&panel_window);
@@ -212,7 +214,7 @@ bool show_title(void)
         }
 
         uint8_t before = chosen;
-        if (pressed & (PRESS_ESC | PRESS_BACK)) choose(&title, TITLE_QUIT);
+        if ((pressed & (PRESS_ESC | PRESS_BACK)) && title.count > TITLE_QUIT) choose(&title, TITLE_QUIT);
         bool wanted = run_menu(&title);
         if (chosen != before) {
             if (chosen == TITLE_CONTROLS) draw_controls();
